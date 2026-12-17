@@ -19,7 +19,7 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
@@ -99,7 +99,7 @@
         </a>
 
         <div style="margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,0.12)">
-            <a href="{{ url('/') }}" class="qt-menu-link" style="color:var(--kt-gold)">
+            <a href="{{ url('/') }}" class="qt-menu-link qt-menu-trang-chu">
                 <i class="ph-duotone ph-arrow-square-out" aria-hidden="true"></i><span>Xem Trang chủ bán hàng</span>
             </a>
         </div>
@@ -112,7 +112,14 @@
                 <button type="button" class="qt-nut-menu-mobile" id="qt-mo-sidebar" aria-label="Mở menu quản trị">
                     <i class="ph-duotone ph-list" aria-hidden="true"></i>
                 </button>
-                <strong style="font-size:17px;color:var(--ss-chu-chinh)">@yield('tieu_de_trang', 'Bảng điều khiển')</strong>
+                <div>
+                    <nav class="qt-breadcrumb" aria-label="Đường dẫn quản trị">
+                        <a href="{{ url('/quan-tri') }}">Quản trị</a>
+                        <i class="ph ph-caret-right" aria-hidden="true"></i>
+                        <span>@yield('tieu_de_trang', 'Bảng điều khiển')</span>
+                    </nav>
+                    <strong class="qt-topbar-title">@yield('tieu_de_trang', 'Bảng điều khiển')</strong>
+                </div>
             </div>
             <div class="d-flex align-items-center gap-2 qt-topbar-actions">
                 <button

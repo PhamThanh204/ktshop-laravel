@@ -27,7 +27,7 @@
                     @foreach($khoHang as $k)
                         <tr>
                             <td><code>{{ $k->code }}</code></td>
-                            <td><strong>{{ $k->name }}</strong><br><small style="color:#64748b">{{ $k->address }} • {{ $k->phone }}</small></td>
+                            <td><strong>{{ $k->name }}</strong><br><small style="color:var(--kt-ink-secondary)">{{ $k->address }} • {{ $k->phone }}</small></td>
                             <td>{{ $k->manager?->full_name ?? '—' }}</td>
                             <td><span class="huy-hieu huy-hieu-xanh-la">{{ $k->imei_ton_kho }} máy</span></td>
                             <td><span class="huy-hieu huy-hieu-xanh-duong">{{ $k->imei_da_ban }} máy</span></td>

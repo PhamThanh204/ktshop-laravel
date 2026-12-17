@@ -109,8 +109,8 @@
                 <div class="tk-email-box mt-4">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                         <div>
-                            <h3 style="margin:0;font-size:15.5px;font-weight:800;color:var(--color-tone-dark)" class="d-flex align-items-center gap-2">
-                                <i class="ph-duotone ph-envelope-simple" style="color:var(--color-accent-cta)" aria-hidden="true"></i>
+                            <h3 style="margin:0;font-size:15.5px;font-weight:800;color:var(--kt-ink)" class="d-flex align-items-center gap-2">
+                                <i class="ph-duotone ph-envelope-simple" style="color:var(--kt-accent)" aria-hidden="true"></i>
                                 <span>Đổi địa chỉ Gmail tài khoản</span>
                             </h3>
                             <div style="font-size:13px;color:var(--color-text-muted);margin-top:3px">

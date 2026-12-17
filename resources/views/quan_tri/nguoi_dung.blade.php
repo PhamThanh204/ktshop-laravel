@@ -23,7 +23,7 @@
     <div class="qt-kpi-card">
         <div class="qt-kpi-head">
             <span class="qt-kpi-label">Quản trị viên</span>
-            <i class="ph-duotone ph-shield-check" style="font-size:20px;color:var(--color-tone-dark)" aria-hidden="true"></i>
+            <i class="ph-duotone ph-shield-check" style="font-size:20px;color:var(--kt-accent)" aria-hidden="true"></i>
         </div>
         <div class="qt-kpi-val">{{ $thongKe['quan_tri'] ?? 0 }}</div>
     </div>

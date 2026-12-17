@@ -78,12 +78,12 @@
         @endforeach
     </section>
 
-    {{-- 3. FLASH SALE 2027 AQUA SPLASH + CORAL + ĐỒNG HỒ ĐẾM NGƯỢC LIVE --}}
-    <section class="khoi-noi-dung khoi-flash-sale">
+    {{-- 3. KHỐI OBSIDIAN FLASH SALE + ĐỒNG HỒ ĐẾM NGƯỢC LIVE --}}
+    <section class="khoi-noi-dung khoi-flash-sale" id="khoi-flash-sale" aria-label="Ưu đãi giảm sốc hôm nay">
         <div class="flash-sale-head">
             <div class="flash-sale-left">
-                <h2 class="d-inline-flex align-items-center gap-2 mb-0" style="color:#FFFFFF;font-size:20px;font-weight:800">
-                    <i class="ph-duotone ph-lightning" style="color:var(--color-accent-warm)" aria-hidden="true"></i>
+                <h2 class="flash-sale-heading d-inline-flex align-items-center gap-2">
+                    <i class="ph-duotone ph-lightning" style="color:var(--kt-ember-4)" aria-hidden="true"></i>
                     <span>Ưu đãi giảm sốc hôm nay</span>
                 </h2>
                 <span class="flash-sale-pill">Giá tốt trong ngày</span>
@@ -100,12 +100,12 @@
             </div>
             <a href="{{ url('/dien-thoai?giam_gia=1&sap_xep=giam_sau') }}" class="xem-tat-ca d-inline-flex align-items-center gap-1">
                 <span>Xem tất cả ưu đãi</span>
-                <i class="ph-duotone ph-caret-right" aria-hidden="true"></i>
+                <i class="ph ph-caret-right" aria-hidden="true"></i>
             </a>
         </div>
         <div class="luoi-san-pham">
             @foreach($giaSoc as $sp)
-                @include('thanh_phan.the_san_pham', ['sp' => $sp])
+                @include('thanh_phan.the_san_pham', ['sp' => $sp, 'laFlashSale' => true])
             @endforeach
         </div>
     </section>
@@ -113,9 +113,9 @@
     {{-- 4. DẢI CAM KẾT KHO IMEI ĐIỆN TỬ --}}
     @if($stripBanners->isNotEmpty())
         @php $strip = $stripBanners->first(); @endphp
-        <section class="dai-cam-ket-banner">
+        <section class="dai-cam-ket-banner" aria-label="Cam kết bảo hành IMEI">
             <div class="d-flex align-items-center gap-3">
-                <span class="the-cam-ket-ico" style="background:rgba(245,158,11,0.14);color:var(--kt-gold)">
+                <span class="the-cam-ket-ico" style="background:rgba(252,173,56,0.14);color:var(--kt-ember-4);border:1px solid rgba(252,173,56,0.28)">
                     <i class="ph-duotone ph-shield-check" aria-hidden="true"></i>
                 </span>
                 <div>
@@ -123,9 +123,25 @@
                     <p>{{ $strip->subtitle }}</p>
                 </div>
             </div>
-            <a href="{{ url($strip->link_url ?: '/so-sanh') }}" class="btn btn-kt-cta btn-sm px-3 py-2 text-nowrap d-inline-flex align-items-center gap-2">
-                <i class="ph-duotone ph-scales" aria-hidden="true"></i>
-                <span>So sánh máy ngay</span>
+            <a href="{{ url($strip->link_url ?: '/bao-hanh') }}" class="btn btn-kt-cta btn-sm px-3 py-2 text-nowrap d-inline-flex align-items-center gap-2">
+                <i class="ph ph-shield-check" aria-hidden="true"></i>
+                <span>{{ $strip->link_url === '/so-sanh' ? 'So sánh máy ngay' : 'Tra cứu IMEI ngay' }}</span>
+            </a>
+        </section>
+    @else
+        <section class="dai-cam-ket-banner" aria-label="Cam kết bảo hành IMEI">
+            <div class="d-flex align-items-center gap-3">
+                <span class="the-cam-ket-ico" style="background:rgba(252,173,56,0.14);color:var(--kt-ember-4);border:1px solid rgba(252,173,56,0.28)">
+                    <i class="ph-duotone ph-shield-check" aria-hidden="true"></i>
+                </span>
+                <div>
+                    <h3>Bảo hành điện tử IMEI 15 số minh bạch</h3>
+                    <p>Mọi thiết bị xuất kho tại KT Shop đều gắn mã IMEI riêng, kích hoạt tự động và tra cứu thời hạn trực tuyến 24/7.</p>
+                </div>
+            </div>
+            <a href="{{ url('/bao-hanh') }}" class="btn btn-kt-cta btn-sm px-3 py-2 text-nowrap d-inline-flex align-items-center gap-2">
+                <i class="ph ph-shield-check" aria-hidden="true"></i>
+                <span>Tra cứu IMEI ngay</span>
             </a>
         </section>
     @endif
@@ -194,7 +210,7 @@
         <section class="khoi-noi-dung" id="kt-khoi-da-xem">
             <div class="tieu-de-khoi">
                 <h2 class="d-inline-flex align-items-center gap-2">
-                    <i class="ph-duotone ph-clock-counter-clockwise" style="color:var(--ss-xanh-dam)" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-clock-counter-clockwise" style="color:var(--kt-accent)" aria-hidden="true"></i>
                     <span>Sản phẩm bạn đã xem</span>
                 </h2>
                 <button type="button" id="kt-xoa-lich-su-xem" class="nut nut-vien nut-nho d-inline-flex align-items-center gap-1">
@@ -230,39 +246,5 @@
             </div>
         </section>
     @endif
-
-    {{-- 7. CAM KẾT DỊCH VỤ (PHOSPHOR DUOTONE + 60-30-10) --}}
-    <section class="mb-4" aria-label="Cam kết dịch vụ KT Shop">
-        <div class="luoi-cam-ket-moi">
-            <div class="the-cam-ket-moi">
-                <span class="the-cam-ket-ico"><i class="ph-duotone ph-shield-check" aria-hidden="true"></i></span>
-                <div>
-                    <strong>Bảo hành IMEI điện tử</strong>
-                    <span>Mọi máy bán ra gắn mã IMEI 15 số minh bạch, tra cứu trực tuyến 24/7.</span>
-                </div>
-            </div>
-            <div class="the-cam-ket-moi">
-                <span class="the-cam-ket-ico"><i class="ph-duotone ph-qr-code" aria-hidden="true"></i></span>
-                <div>
-                    <strong>Thanh toán VietQR payOS</strong>
-                    <span>Quét mã xác nhận đơn hàng tức thì trong 3 giây, không lo sai nội dung.</span>
-                </div>
-            </div>
-            <div class="the-cam-ket-moi">
-                <span class="the-cam-ket-ico"><i class="ph-duotone ph-truck" aria-hidden="true"></i></span>
-                <div>
-                    <strong>Giao nhanh nội thành 2 giờ</strong>
-                    <span>Miễn phí giao hàng toàn quốc cho mọi đơn điện thoại từ 2.000.000₫.</span>
-                </div>
-            </div>
-            <div class="the-cam-ket-moi">
-                <span class="the-cam-ket-ico"><i class="ph-duotone ph-arrows-clockwise" aria-hidden="true"></i></span>
-                <div>
-                    <strong>1 đổi 1 trong 30 ngày</strong>
-                    <span>Lỗi phần cứng từ nhà sản xuất đổi máy mới nguyên hộp ngay lập tức.</span>
-                </div>
-            </div>
-        </div>
-    </section>
 </div>
 @endsection

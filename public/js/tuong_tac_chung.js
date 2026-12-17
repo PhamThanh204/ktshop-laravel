@@ -371,15 +371,17 @@
   }
 
   function dongBoTrangThaiBadgeBanDau() {
-    document.querySelectorAll('[data-compare-badge], [data-cart-badge]').forEach(el => {
+    document.querySelectorAll('[data-compare-badge], [data-cart-badge], [data-wishlist-badge]').forEach(el => {
       const val = Number((el.textContent || '0').trim()) || 0;
       el.classList.toggle('is-empty', val === 0);
     });
   }
 
   function capNhatBadgeYeuThich(tongSoLuong) {
+    const val = Math.max(0, Number(tongSoLuong || 0));
     document.querySelectorAll('[data-wishlist-badge]').forEach(el => {
-      el.textContent = String(tongSoLuong || 0);
+      el.textContent = String(val);
+      el.classList.toggle('is-empty', val === 0);
     });
   }
 
@@ -404,28 +406,73 @@
 
   function khoiTaoTooltips() {
     if (!window.bootstrap || !window.bootstrap.Tooltip) return;
-    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+    document.querySelectorAll('[data-bs-toggle="tooltip"], [data-kt-tooltip]').forEach(el => {
       if (!window.bootstrap.Tooltip.getInstance(el)) {
-        new window.bootstrap.Tooltip(el, { trigger: 'hover focus' });
+        const placement = el.getAttribute('data-kt-tooltip') || el.getAttribute('data-bs-placement') || 'top';
+        new window.bootstrap.Tooltip(el, { trigger: 'hover', placement });
       }
     });
+    const accBtn = document.getElementById('kt-account-menu-btn');
+    const accWrap = accBtn?.closest('.kt-account-dropdown');
+    if (accBtn && accWrap && !accBtn.dataset.tipBound) {
+      accBtn.dataset.tipBound = '1';
+      accWrap.addEventListener('show.bs.dropdown', () => {
+        const tip = window.bootstrap.Tooltip.getInstance(accWrap);
+        tip?.hide();
+        tip?.disable();
+      });
+      accWrap.addEventListener('hidden.bs.dropdown', () => {
+        window.bootstrap.Tooltip.getInstance(accWrap)?.enable();
+      });
+    }
   }
 
   // Event Delegation toàn trang (Biến thể thẻ SP, Thêm giỏ/Mua ngay, Yêu thích, So sánh, Xóa lịch sử xem)
   document.addEventListener('click', async (e) => {
-    // Chọn dung lượng/biến thể ngay trên thẻ sản phẩm không reload
+    // Chọn dung lượng hoặc chấm màu biến thể ngay trên thẻ sản phẩm không reload
     const btnRom = e.target.closest('[data-card-variant-id]');
     if (btnRom) {
       e.preventDefault();
       const card = btnRom.closest('[data-product-card]');
       if (!card) return;
-      card.querySelectorAll('[data-card-variant-id]').forEach(b => b.classList.remove('active'));
-      btnRom.classList.add('active');
+      const vid = btnRom.getAttribute('data-card-variant-id') || '';
+      const romVal = btnRom.getAttribute('data-card-rom') || '';
+      const colorVal = btnRom.getAttribute('data-card-color') || '';
+      const imgUrl = btnRom.getAttribute('data-card-img') || '';
+
+      const isColorSwatch = btnRom.classList.contains('the-sp-color-dot');
+      if (isColorSwatch) {
+        card.querySelectorAll('.the-sp-color-dot').forEach(b => {
+          b.classList.toggle('active', b === btnRom);
+          b.setAttribute('aria-pressed', b === btnRom ? 'true' : 'false');
+        });
+        if (romVal) {
+          card.querySelectorAll('.nut-rom-the[data-card-variant-id]').forEach(b => {
+            b.classList.toggle('active', (b.getAttribute('data-card-rom') || b.textContent.trim()) === romVal);
+          });
+        }
+      } else {
+        card.querySelectorAll('.nut-rom-the[data-card-variant-id]').forEach(b => b.classList.remove('active'));
+        btnRom.classList.add('active');
+        if (colorVal || vid) {
+          card.querySelectorAll('.the-sp-color-dot').forEach(b => {
+            const match = b.getAttribute('data-card-variant-id') === vid || (colorVal && b.getAttribute('data-card-color') === colorVal);
+            b.classList.toggle('active', match);
+            b.setAttribute('aria-pressed', match ? 'true' : 'false');
+          });
+        }
+      }
+
+      if (imgUrl) {
+        const cardImg = card.querySelector('.anh-san-pham-khung img');
+        if (cardImg && cardImg.getAttribute('src') !== imgUrl) {
+          cardImg.setAttribute('src', imgUrl);
+        }
+      }
 
       const sale = btnRom.getAttribute('data-card-sale') || '';
       const orig = btnRom.getAttribute('data-card-orig') || '';
       const pct = Number(btnRom.getAttribute('data-card-pct') || 0);
-      const vid = btnRom.getAttribute('data-card-variant-id') || '';
       const stockAttr = btnRom.getAttribute('data-card-stock');
       const conHang = stockAttr === null ? true : Number(stockAttr) > 0;
 
@@ -600,15 +647,54 @@
     }
   });
 
-  // 4. Mega Menu thu gọn (Click / Esc / Click ngoài)
+  // 4. Mega Menu 3 cột (Click / Esc / Click ngoài + Lazy-load 4 SP nổi bật)
   function khoiTaoMegaMenu() {
     const trigger = document.getElementById('kt-mega-trigger');
     const panel = document.getElementById('kt-mega-panel');
+    const featuredList = document.getElementById('kt-mega-featured-list');
     if (!trigger || !panel) return;
+
+    let dangTaiNoiBat = false;
+
+    async function taiSanPhamNoiBatMenu() {
+      if (!featuredList || featuredList.dataset.loaded === '1' || dangTaiNoiBat) return;
+      dangTaiNoiBat = true;
+      try {
+        const res = await window.KTApi.get('/api/v1/san-pham/tim-kiem?goi_y=1&gioi_han=4', {
+          abortKey: 'mega_menu_featured',
+          imLangLoi: true,
+        });
+        const ds = Array.isArray(res.du_lieu) ? res.du_lieu.slice(0, 4) : [];
+        if (ds.length === 0) {
+          featuredList.innerHTML = '<div class="kt-mega-empty">Chưa có sản phẩm nổi bật.</div>';
+        } else {
+          featuredList.innerHTML = ds.map(sp => `
+            <a href="${chongXss(sp.url)}" class="kt-mega-prod">
+              <img src="${chongXss(sp.anh_dai_dien)}" alt="${chongXss(sp.ten)}" width="52" height="52" loading="lazy">
+              <div class="kt-mega-prod-info">
+                <div class="kt-mega-prod-name">${chongXss(sp.ten)}</div>
+                <div class="kt-mega-prod-price so-lieu">
+                  <strong>${chongXss(sp.gia_ban_hien_thi)}</strong>
+                  ${Number(sp.phan_tram_giam || 0) > 0 ? `<small>${chongXss(sp.gia_goc_hien_thi)}</small>` : ''}
+                </div>
+              </div>
+            </a>
+          `).join('');
+        }
+        featuredList.dataset.loaded = '1';
+      } catch (err) {
+        if (!err || err.name !== 'AbortError') {
+          featuredList.innerHTML = '<div class="kt-mega-empty">Không thể tải gợi ý lúc này.</div>';
+        }
+      } finally {
+        dangTaiNoiBat = false;
+      }
+    }
 
     function datTrangThai(mo) {
       panel.hidden = !mo;
       trigger.setAttribute('aria-expanded', mo ? 'true' : 'false');
+      if (mo) taiSanPhamNoiBatMenu();
     }
 
     trigger.addEventListener('click', (e) => {
@@ -682,6 +768,55 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !menu.hidden) {
         datTrangThai(false);
+      }
+    });
+
+    // Sao chép số Hotline từ popover bong bóng hỗ trợ
+    menu.addEventListener('click', async (e) => {
+      const btnCopy = e.target.closest('[data-copy-hotline]');
+      if (!btnCopy) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const so = btnCopy.getAttribute('data-copy-hotline') || '';
+      const nhan = btnCopy.getAttribute('data-hotline-label') || so;
+      if (!so) return;
+      let thanhCong = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(so);
+          thanhCong = true;
+        }
+      } catch (_) {}
+      if (!thanhCong) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = so;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          thanhCong = document.execCommand('copy');
+          ta.remove();
+        } catch (_) {}
+      }
+      if (thanhCong) {
+        const ico = btnCopy.querySelector('i');
+        btnCopy.classList.add('is-copied');
+        if (ico) {
+          ico.classList.remove('ph-copy');
+          ico.classList.add('ph-check');
+        }
+        hienToast(`Đã sao chép số Hotline ${nhan}.`, 'thanh-cong', 2600);
+        setTimeout(() => {
+          btnCopy.classList.remove('is-copied');
+          if (ico) {
+            ico.classList.remove('ph-check');
+            ico.classList.add('ph-copy');
+          }
+        }, 1800);
+      } else {
+        hienToast('Không thể tự động sao chép, vui lòng gọi trực tiếp ' + nhan, 'canh-bao');
       }
     });
   }

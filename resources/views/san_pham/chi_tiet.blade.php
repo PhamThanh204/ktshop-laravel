@@ -119,8 +119,9 @@
     {{-- KHUNG CHÍNH CHUẨN BỐ CỤC MẪU --}}
     <section class="ct-card-chinh">
         <div class="row g-4 g-lg-5 align-items-start">
-            {{-- CỘT TRÁI: GALLERY ẢNH THẬT --}}
+            {{-- CỘT TRÁI: GALLERY ẢNH STICKY --}}
             <div class="col-lg-6">
+                <div class="ct-gallery-sticky">
                 <div class="ct-gallery-chinh">
                     <img
                         id="kt-anh-chinh"
@@ -154,6 +155,7 @@
                         @endforeach
                     </div>
                 @endif
+                </div>
             </div>
 
             {{-- CỘT PHẢI: THÔNG TIN, CHỌN DUNG LƯỢNG, CHỌN MÀU SẮC, CAM KẾT & HÀNH ĐỘNG --}}
@@ -308,15 +310,15 @@
                     <span>Đặc điểm nổi bật & Mô tả sản phẩm</span>
                 </h2>
                 @if($sanPham->short_description)
-                    <p style="font-size:15px;font-weight:600;color:#102A43;margin-bottom:10px">{{ $sanPham->short_description }}</p>
+                    <p class="kt-text-ink" style="font-size:15px;font-weight:600;margin-bottom:10px">{{ $sanPham->short_description }}</p>
                 @endif
-                <div style="color:#486581;line-height:1.75;font-size:14.5px">
+                <div class="kt-text-muted" style="line-height:1.75;font-size:14.5px">
                     {!! nl2br(e($sanPham->description ?? 'Sản phẩm chính hãng nguyên seal, đầy đủ hóa đơn VAT và bảo hành điện tử theo IMEI tại hệ thống KT Shop.')) !!}
                 </div>
 
                 @if($sanPham->features->isNotEmpty())
                     <div class="mt-3 pt-3 border-top">
-                        <div style="font-size:13px;font-weight:700;color:#102A43;margin-bottom:8px">Tính năng nổi bật</div>
+                        <div class="kt-text-ink" style="font-size:13px;font-weight:700;margin-bottom:8px">Tính năng nổi bật</div>
                         <div class="d-flex flex-wrap gap-2">
                             @foreach($sanPham->features as $ft)
                                 <span class="thong-so-chip">{{ $ft->name }}</span>
@@ -331,12 +333,12 @@
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
                     <div>
                         <h2 class="ct-section-title mb-1">
-                            <i class="ph-fill ph-star" style="color:var(--color-star)" aria-hidden="true"></i>
+                            <i class="ph-fill ph-star" style="color:var(--kt-gold)" aria-hidden="true"></i>
                             <span>Đánh giá từ khách hàng</span>
                         </h2>
-                        <div style="font-size:13.5px;color:#486581">
-                            Trung bình <strong style="color:#102A43">{{ number_format((float) $sanPham->avg_rating, 1) }}/5</strong>
-                            từ {{ $sanPham->review_count }} lượt nhận xét
+                        <div class="kt-text-muted" style="font-size:13.5px">
+                            Trung bình <strong class="kt-text-ink so-lieu">{{ number_format((float) $sanPham->avg_rating, 1) }}/5</strong>
+                            từ <span class="so-lieu">{{ $sanPham->review_count }}</span> lượt nhận xét
                         </div>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
@@ -351,27 +353,27 @@
 
                 <div id="kt-danh-sach-danh-gia">
                     @forelse($danhGia as $dg)
-                        <div style="border-bottom:1px solid #EBF3FA;padding:14px 0">
+                        <div style="border-bottom:1px solid var(--kt-border);padding:14px 0">
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <div class="d-flex align-items-center flex-wrap gap-2">
-                                    <strong style="color:#102A43">{{ $dg->user?->full_name ?? 'Khách hàng' }}</strong>
+                                    <strong class="kt-text-ink">{{ $dg->user?->full_name ?? 'Khách hàng' }}</strong>
                                     @if($dg->is_verified_purchase)
                                         <span class="huy-hieu huy-hieu-xanh-la">
                                             <i class="ph ph-check" aria-hidden="true"></i> Đã mua tại KT Shop
                                         </span>
                                     @endif
                                 </div>
-                                <span style="color:#829AB1;font-size:12px">{{ $dg->created_at?->format('d/m/Y H:i') }}</span>
+                                <span class="kt-text-muted so-lieu" style="font-size:12px">{{ $dg->created_at?->format('d/m/Y H:i') }}</span>
                             </div>
-                            <div class="d-flex align-items-center gap-1 my-1" style="color:var(--color-star);font-size:15px">
+                            <div class="d-flex align-items-center gap-1 my-1" style="color:var(--kt-gold);font-size:15px">
                                 @for($i = 1; $i <= 5; $i++)
                                     <i class="{{ $i <= (int) $dg->rating ? 'ph-fill' : 'ph' }} ph-star" aria-hidden="true"></i>
                                 @endfor
                                 @if($dg->title)
-                                    <strong style="color:#102A43;font-size:14px;margin-left:6px">{{ $dg->title }}</strong>
+                                    <strong class="kt-text-ink" style="font-size:14px;margin-left:6px">{{ $dg->title }}</strong>
                                 @endif
                             </div>
-                            <p style="margin:6px 0 0;color:#486581;font-size:14px">{{ $dg->comment }}</p>
+                            <p class="kt-text-muted" style="margin:6px 0 0;font-size:14px">{{ $dg->comment }}</p>
                             @if($dg->admin_reply)
                                 <div class="ct-review-reply">
                                     <strong>KT Shop phản hồi:</strong> {{ $dg->admin_reply }}
@@ -379,13 +381,13 @@
                             @endif
                         </div>
                     @empty
-                        <p class="text-center py-4 mb-0" style="color:#829AB1">Chưa có đánh giá nào. Hãy là người đầu tiên nhận xét sản phẩm này.</p>
+                        <p class="text-center py-4 mb-0 kt-text-muted">Chưa có đánh giá nào. Hãy là người đầu tiên nhận xét sản phẩm này.</p>
                     @endforelse
                 </div>
 
                 @auth
                     <form id="kt-form-danh-gia" class="mt-4 pt-4 border-top">
-                        <h3 style="margin:0 0 12px;font-size:15.5px;font-weight:700;color:#102A43">Gửi đánh giá của bạn</h3>
+                        <h3 class="kt-text-ink" style="margin:0 0 12px;font-size:15.5px;font-weight:700">Gửi đánh giá của bạn</h3>
                         <div class="row g-3 mb-3">
                             <div class="col-md-5">
                                 <label class="form-label small fw-semibold" for="kt-dg-sao">Mức độ hài lòng</label>
@@ -409,8 +411,8 @@
                         <button type="submit" class="nut nut-xanh">Gửi đánh giá ngay</button>
                     </form>
                 @else
-                    <div class="mt-3 pt-3 border-top" style="font-size:13.5px;color:#486581">
-                        Vui lòng <a href="{{ url('/dang-nhap') }}" style="color:var(--color-accent-cta);font-weight:700">đăng nhập</a> để gửi đánh giá cho sản phẩm này.
+                    <div class="mt-3 pt-3 border-top kt-text-muted" style="font-size:13.5px">
+                        Vui lòng <a href="{{ url('/dang-nhap') }}" class="kt-text-accent" style="font-weight:700">đăng nhập</a> để gửi đánh giá cho sản phẩm này.
                     </div>
                 @endauth
             </section>

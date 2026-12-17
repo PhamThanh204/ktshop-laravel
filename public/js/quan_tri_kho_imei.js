@@ -65,12 +65,14 @@
       legend: laToi ? '#F1F5F9' : '#0F172A',
       grid: laToi ? 'rgba(255, 255, 255, 0.09)' : 'rgba(15, 23, 42, 0.08)',
       tooltipBg: laToi ? '#1A2438' : '#0B1120',
-      tooltipBorder: laToi ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.12)',
+      tooltipBorder: laToi ? 'rgba(252, 173, 56, 0.32)' : 'rgba(255, 255, 255, 0.14)',
       tooltipTitle: '#F1F5F9',
       tooltipBody: '#CBD5E1',
-      lineColor: laToi ? '#3B82F6' : '#1E56F0',
-      lineFill: laToi ? 'rgba(59, 130, 246, 0.18)' : 'rgba(30, 86, 240, 0.10)',
-      barColor: laToi ? '#3B82F6' : '#0B1120',
+      lineColor: laToi ? '#E45742' : '#C23C28',
+      lineFill: laToi ? 'rgba(228, 87, 66, 0.22)' : 'rgba(228, 87, 66, 0.14)',
+      pointBg: laToi ? '#FCAD38' : '#972828',
+      barColor: laToi ? '#EB7F31' : '#972828',
+      barHover: laToi ? '#FCAD38' : '#E45742',
     };
   }
 
@@ -94,13 +96,40 @@
       if (chart.options.scales.y.ticks) chart.options.scales.y.ticks.color = p.text;
       if (chart.options.scales.y.grid) chart.options.scales.y.grid.color = p.grid;
     }
-    if (loai === 'line' && chart.data?.datasets?.[0]) {
-      chart.data.datasets[0].borderColor = p.lineColor;
-      chart.data.datasets[0].backgroundColor = p.lineFill;
+    const ds = chart.data?.datasets?.[0];
+    const meta = typeof chart.getDatasetMeta === 'function' ? chart.getDatasetMeta(0) : null;
+    if (loai === 'line' && ds) {
+      ds.borderColor = p.lineColor;
+      ds.backgroundColor = p.lineFill;
+      ds.pointBackgroundColor = p.pointBg;
+      ds.pointBorderColor = p.lineColor;
+      if (meta?.dataset?.options) {
+        meta.dataset.options.borderColor = p.lineColor;
+        meta.dataset.options.backgroundColor = p.lineFill;
+      }
+      if (Array.isArray(meta?.data)) {
+        meta.data.forEach(pt => {
+          if (pt?.options) {
+            pt.options.backgroundColor = p.pointBg;
+            pt.options.borderColor = p.lineColor;
+          }
+        });
+      }
     }
-    if (loai === 'bar' && chart.data?.datasets?.[0]) {
-      chart.data.datasets[0].backgroundColor = p.barColor;
+    if (loai === 'bar' && ds) {
+      ds.backgroundColor = p.barColor;
+      ds.borderColor = p.barColor;
+      ds.hoverBackgroundColor = p.barHover;
+      if (Array.isArray(meta?.data)) {
+        meta.data.forEach(bar => {
+          if (bar?.options) {
+            bar.options.backgroundColor = p.barColor;
+            bar.options.borderColor = p.barColor;
+          }
+        });
+      }
     }
+    if (typeof chart.stop === 'function') chart.stop();
     chart.update('none');
   }
 
@@ -160,6 +189,8 @@
                 data: dtNgay.map(x => x.doanh_thu),
                 borderColor: p.lineColor,
                 backgroundColor: p.lineFill,
+                pointBackgroundColor: p.pointBg,
+                pointBorderColor: p.lineColor,
                 fill: true,
                 tension: 0.3,
               }],
@@ -204,6 +235,8 @@
                   label: 'Số lượng bán',
                   data: topList.map(x => x.so_luong_ban),
                   backgroundColor: p.barColor,
+                  borderColor: p.barColor,
+                  hoverBackgroundColor: p.barHover,
                   borderRadius: 6,
                 }],
               },
@@ -226,7 +259,7 @@
                 scales: {
                   x: {
                     beginAtZero: true,
-                    ticks: { color: p.text },
+                    ticks: { color: p.text, precision: 0, stepSize: 1 },
                     grid: { color: p.grid },
                   },
                   y: {

@@ -30,7 +30,7 @@
                     @foreach($nhaCungCap as $ncc)
                         <tr>
                             <td><code>{{ $ncc->code }}</code></td>
-                            <td><strong>{{ $ncc->name }}</strong><br><small style="color:#64748b">{{ $ncc->address }}</small></td>
+                            <td><strong>{{ $ncc->name }}</strong><br><small style="color:var(--kt-ink-secondary)">{{ $ncc->address }}</small></td>
                             <td>{{ $ncc->contact_person }}<br><small>{{ $ncc->phone }} • {{ $ncc->email }}</small></td>
                             <td>{{ $ncc->tax_code ?: '—' }}</td>
                             <td><strong>{{ $ncc->import_receipts_count }}</strong> phiếu</td>

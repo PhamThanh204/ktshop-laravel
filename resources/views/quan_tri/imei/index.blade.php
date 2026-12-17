@@ -31,7 +31,7 @@
                 @foreach($danhSachImei as $im)
                     @php $tt = \App\Helpers\DinhDangHelper::trangThaiImei($im->status); @endphp
                     <tr>
-                        <td><strong><code>{{ $im->imei }}</code></strong><br><small style="color:#64748b">{{ $im->serial_number ?: '—' }}</small></td>
+                        <td><strong><code>{{ $im->imei }}</code></strong><br><small style="color:var(--kt-ink-secondary)">{{ $im->serial_number ?: '—' }}</small></td>
                         <td><strong>{{ $im->variant?->product?->name }}</strong><br><small>{{ $im->variant?->variant_name }} ({{ $im->variant?->sku }})</small></td>
                         <td>{{ $im->warehouse?->code }}</td>
                         <td>{{ \App\Helpers\DinhDangHelper::tienVnd($im->cost_price) }}</td>

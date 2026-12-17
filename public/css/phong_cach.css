@@ -3,7 +3,7 @@
    Responsive chuẩn 4 mốc: Desktop >=1200px | Laptop 1024-1199px | Tablet 768-1023px | Mobile <=767px (390px)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+/* Font Be Vietnam Pro & JetBrains Mono được nạp duy nhất tại layout Blade */
 
 :root {
   /* === 60% MÀU CHỦ ĐẠO (Sd) — MÀU TINT === */

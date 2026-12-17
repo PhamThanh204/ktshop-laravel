@@ -53,7 +53,7 @@
         </div>
 
         <div id="qt-vung-dong-xuat" style="margin:14px 0">
-            <div style="padding:18px;border:1.5px dashed #cbd5e1;border-radius:12px;text-align:center;color:#64748b">
+            <div style="padding:18px;border:1.5px dashed var(--kt-border-strong);border-radius:12px;text-align:center;color:var(--kt-ink-secondary)">
                 Hãy chọn <strong>Đơn hàng</strong> hoặc <strong>Biến thể</strong> ở trên — hệ thống sẽ tự động tải danh sách mã IMEI <code>in_stock</code> sẵn sàng để tích chọn.
             </div>
         </div>

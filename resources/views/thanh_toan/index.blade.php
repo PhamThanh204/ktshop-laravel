@@ -197,8 +197,8 @@
     border-radius: 10px;
     margin-bottom: 14px;
     font-size: 13px;
-    background: rgba(229, 57, 53, 0.10);
-    border: 1px solid rgba(229, 57, 53, 0.30);
+    background: var(--kt-accent-soft);
+    border: 1px solid var(--kt-accent-border);
     color: var(--kt-crimson);
   }
   .kt-otp-modal-error.hien { display: flex; align-items: flex-start; gap: 8px; }

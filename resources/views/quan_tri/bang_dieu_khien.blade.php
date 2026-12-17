@@ -5,19 +5,19 @@
 
 @section('noi_dung')
 <div class="qt-kpi-grid">
-    <div class="qt-kpi-card" style="border-left:4px solid #2563eb">
+    <div class="qt-kpi-card is-ember">
         <div class="qt-kpi-label">Tổng doanh thu (Đã giao)</div>
-        <div class="qt-kpi-val" style="color:#2563eb">{{ \App\Helpers\DinhDangHelper::tienVnd($tongQuan['tong_doanh_thu']) }}</div>
+        <div class="qt-kpi-val la-tuong-tac">{{ \App\Helpers\DinhDangHelper::tienVnd($tongQuan['tong_doanh_thu']) }}</div>
     </div>
-    <div class="qt-kpi-card" style="border-left:4px solid #16a34a">
+    <div class="qt-kpi-card is-emerald">
         <div class="qt-kpi-label">Lợi nhuận gộp thực tế</div>
-        <div class="qt-kpi-val" style="color:#16a34a">{{ \App\Helpers\DinhDangHelper::tienVnd($tongQuan['loi_nhuan_gop']) }}</div>
+        <div class="qt-kpi-val la-thanh-cong">{{ \App\Helpers\DinhDangHelper::tienVnd($tongQuan['loi_nhuan_gop']) }}</div>
     </div>
-    <div class="qt-kpi-card" style="border-left:4px solid #f59e0b">
+    <div class="qt-kpi-card is-warm">
         <div class="qt-kpi-label">Đơn hàng / Chờ duyệt</div>
-        <div class="qt-kpi-val">{{ $tongQuan['tong_don_hang'] }} <small style="font-size:14px;color:#d97706">({{ $tongQuan['don_cho_xac_nhan'] }} chờ)</small></div>
+        <div class="qt-kpi-val">{{ $tongQuan['tong_don_hang'] }} <small class="kt-text-warm" style="font-size:14px">({{ $tongQuan['don_cho_xac_nhan'] }} chờ)</small></div>
     </div>
-    <div class="qt-kpi-card" style="border-left:4px solid #0f172a">
+    <div class="qt-kpi-card is-obsidian">
         <div class="qt-kpi-label">IMEI sẵn sàng trong kho</div>
         <div class="qt-kpi-val">{{ $tongQuan['tong_imei_trong_kho'] }} máy</div>
     </div>
@@ -69,9 +69,9 @@
                     @foreach($donMoiNhat as $don)
                         @php $tt = \App\Helpers\DinhDangHelper::trangThaiDonHang($don->order_status); @endphp
                         <tr>
-                            <td><a href="{{ url('/quan-tri/don-hang/'.$don->id) }}" style="color:#2563eb;font-weight:700">{{ $don->order_code }}</a></td>
+                            <td><a href="{{ url('/quan-tri/don-hang/'.$don->id) }}" class="kt-text-accent fw-bold so-lieu">{{ $don->order_code }}</a></td>
                             <td>{{ $don->recipient_name }}</td>
-                            <td><strong>{{ \App\Helpers\DinhDangHelper::tienVnd($don->total_amount) }}</strong></td>
+                            <td class="so-lieu"><strong>{{ \App\Helpers\DinhDangHelper::tienVnd($don->total_amount) }}</strong></td>
                             <td><span class="huy-hieu {{ $tt['lop'] }}">{{ $tt['nhan'] }}</span></td>
                         </tr>
                     @endforeach
@@ -101,12 +101,12 @@
                             <td><code>{{ $v['sku'] }}</code></td>
                             <td>
                                 <strong>{{ $v['ten_san_pham'] }}</strong>
-                                <div style="font-size:12px;color:#64748b">{{ $v['ten_bien_the'] }}</div>
+                                <div class="kt-text-muted" style="font-size:12px">{{ $v['ten_bien_the'] }}</div>
                             </td>
-                            <td><span class="huy-hieu huy-hieu-do">{{ $v['ton_kho'] }}</span></td>
+                            <td><span class="huy-hieu huy-hieu-do so-lieu">{{ $v['ton_kho'] }}</span></td>
                         </tr>
                     @empty
-                        <tr><td colspan="3" style="text-align:center;color:#64748b">Tất cả biến thể đều đủ tồn kho an toàn.</td></tr>
+                        <tr><td colspan="3" class="text-center kt-text-muted">Tất cả biến thể đều đủ tồn kho an toàn.</td></tr>
                     @endforelse
                 </tbody>
             </table>

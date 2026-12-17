@@ -43,17 +43,17 @@
                     @endphp
                     <tr>
                         <td>
-                            <a href="{{ url('/quan-tri/don-hang/'.$don->id) }}" style="color:#2563eb;font-weight:800">{{ $don->order_code }}</a>
-                            <div style="font-size:11px;color:#64748b">{{ $don->ordered_at?->format('d/m/Y H:i') }}</div>
+                            <a href="{{ url('/quan-tri/don-hang/'.$don->id) }}" style="color:var(--kt-accent);font-weight:800">{{ $don->order_code }}</a>
+                            <div style="font-size:11px;color:var(--kt-ink-secondary)">{{ $don->ordered_at?->format('d/m/Y H:i') }}</div>
                         </td>
                         <td>
                             <strong>{{ $don->recipient_name }}</strong>
-                            <div style="font-size:12px;color:#64748b">{{ $don->recipient_phone }}</div>
+                            <div style="font-size:12px;color:var(--kt-ink-secondary)">{{ $don->recipient_phone }}</div>
                         </td>
-                        <td><strong style="color:#d70018">{{ \App\Helpers\DinhDangHelper::tienVnd($don->total_amount) }}</strong></td>
+                        <td><strong style="color:var(--kt-crimson)">{{ \App\Helpers\DinhDangHelper::tienVnd($don->total_amount) }}</strong></td>
                         <td>
                             <span class="huy-hieu {{ $ttPay['lop'] }}">{{ $ttPay['nhan'] }}</span>
-                            <div style="font-size:11px;color:#64748b;margin-top:3px">{{ strtoupper($don->payment_method) }}</div>
+                            <div style="font-size:11px;color:var(--kt-ink-secondary);margin-top:3px">{{ strtoupper($don->payment_method) }}</div>
                         </td>
                         <td><span data-order-badge="{{ $don->id }}" class="huy-hieu {{ $ttDon['lop'] }}">{{ $ttDon['nhan'] }}</span></td>
                         <td>

@@ -6,7 +6,7 @@
 <div class="khung-chinh" style="margin-top:26px">
     <div class="khoi-noi-dung" style="max-width:460px;margin:0 auto">
         <h1 style="margin:0 0 6px;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px"><i class="ph-duotone ph-key" style="color:var(--sa-tuong-tac)" aria-hidden="true"></i><span>Khôi phục mật khẩu</span></h1>
-        <p style="margin:0 0 18px;text-align:center;color:#6b7280;font-size:13px">Nhập email tài khoản để nhận mã OTP 6 số đặt lại mật khẩu mới</p>
+        <p class="kt-text-muted" style="margin:0 0 18px;text-align:center;font-size:13px">Nhập email tài khoản để nhận mã OTP 6 số đặt lại mật khẩu mới</p>
 
         <div class="nhom-truong">
             <label>Email tài khoản</label>
@@ -27,7 +27,7 @@
                 <label>Mật khẩu mới *</label>
                 <input type="password" id="qmk-pass" class="o-nhap" minlength="6" placeholder="Tối thiểu 6 ký tự">
             </div>
-            <button type="button" id="qmk-xac-nhan" class="nut nut-do" style="width:100%;padding:13px">ĐẶT LẠI MẬT KHẨU</button>
+            <button type="button" id="qmk-xac-nhan" class="nut nut-do" style="width:100%;padding:13px">Đặt lại mật khẩu</button>
         </div>
     </div>
 </div>

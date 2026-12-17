@@ -60,7 +60,7 @@
                                     <label style="font-size:12px;white-space:nowrap"><input type="checkbox" name="is_active" value="1" @checked($dm->is_active)> Hiện</label>
                                     <button type="submit" class="nut nut-xanh nut-nho" style="padding:5px 10px">Lưu</button>
                                 </form>
-                                <small style="color:#64748b">/{{ $dm->slug }}</small>
+                                <small style="color:var(--kt-ink-secondary)">/{{ $dm->slug }}</small>
                             </td>
                             <td><strong>{{ $dm->products_count }}</strong></td>
                             <td>{{ $dm->sort_order }}</td>
@@ -68,7 +68,7 @@
                             <td>
                                 <form action="{{ url('/quan-tri/danh-muc/'.$dm->id) }}" method="POST" onsubmit="return confirm('Xóa danh mục này?')">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="nut nut-vien nut-nho" style="color:#dc2626">Xóa</button>
+                                    <button type="submit" class="nut nut-vien nut-nho" style="color:var(--kt-crimson)">Xóa</button>
                                 </form>
                             </td>
                         </tr>

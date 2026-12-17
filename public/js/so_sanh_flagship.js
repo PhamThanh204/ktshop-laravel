@@ -53,17 +53,21 @@
     let stickyObserver = null;
 
     function dongBoBadgeSoSanh(soLuong) {
-      const val = String(soLuong || 0);
-      const desktopBadge = document.getElementById('kt-compare-count');
-      if (desktopBadge) desktopBadge.textContent = val;
-      document.querySelectorAll('[data-compare-badge]').forEach(el => {
-        el.textContent = val;
-      });
+      const val = Math.max(0, Number(soLuong || 0));
+      if (window.KTChung && typeof window.KTChung.capNhatBadgeSoSanh === 'function') {
+        window.KTChung.capNhatBadgeSoSanh(val);
+      } else {
+        const desktopBadge = document.getElementById('kt-compare-count');
+        if (desktopBadge) desktopBadge.textContent = String(val);
+        document.querySelectorAll('[data-compare-badge]').forEach(el => {
+          el.textContent = String(val);
+        });
+      }
       if (countTag) {
         countTag.textContent = `${val}/3 máy`;
       }
       if (topAddBtn) {
-        topAddBtn.hidden = Number(soLuong || 0) >= 3;
+        topAddBtn.hidden = val >= 3;
       }
       dongBoTrangThaiGoiY();
     }
@@ -105,7 +109,7 @@
       const fullHeader = document.getElementById('kt-cmp-full-header');
       const stickyBar = document.getElementById('kt-cmp-sticky-bar');
       if (!fullHeader || !stickyBar) return;
-      const nguongTop = window.innerWidth <= 767 ? 56 : 68;
+      const nguongTop = window.innerWidth <= 768 ? 56 : 108;
       const rect = fullHeader.getBoundingClientRect();
       stickyBar.classList.toggle('is-visible', rect.bottom <= nguongTop + 4);
     }
@@ -122,7 +126,7 @@
       if ('IntersectionObserver' in window) {
         stickyObserver = new IntersectionObserver(
           () => capNhatTrangThaiSticky(),
-          { rootMargin: '-68px 0px 0px 0px', threshold: [0, 0.05] }
+          { rootMargin: '-108px 0px 0px 0px', threshold: [0, 0.05] }
         );
         stickyObserver.observe(fullHeader);
       }

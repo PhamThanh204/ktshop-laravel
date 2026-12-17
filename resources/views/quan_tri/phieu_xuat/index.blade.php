@@ -22,7 +22,7 @@
                         <td>{{ \App\Helpers\DinhDangHelper::loaiXuatKho($px->export_type) }}</td>
                         <td>
                             @if($px->order)
-                                <a href="{{ url('/quan-tri/don-hang/'.$px->order->id) }}" style="color:#2563eb;font-weight:700">{{ $px->order->order_code }}</a>
+                                <a href="{{ url('/quan-tri/don-hang/'.$px->order->id) }}" style="color:var(--kt-accent);font-weight:700">{{ $px->order->order_code }}</a>
                             @else
                                 —
                             @endif

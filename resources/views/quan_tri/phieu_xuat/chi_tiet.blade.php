@@ -9,7 +9,7 @@
 </div>
 <div class="qt-card">
     <p><strong>Kho xuất:</strong> {{ $phieu->warehouse?->name }} | <strong>Loại:</strong> {{ \App\Helpers\DinhDangHelper::loaiXuatKho($phieu->export_type) }} | <strong>Đơn hàng:</strong> {{ $phieu->order?->order_code ?? 'Xuất lẻ' }}</p>
-    <p><strong>Ngày xuất:</strong> {{ $phieu->export_date?->format('d/m/Y H:i') }} | <strong>Tổng SL:</strong> {{ $phieu->total_quantity }} máy | <strong>Tổng giá trị:</strong> <strong style="color:#d70018">{{ \App\Helpers\DinhDangHelper::tienVnd($phieu->total_amount) }}</strong></p>
+    <p><strong>Ngày xuất:</strong> {{ $phieu->export_date?->format('d/m/Y H:i') }} | <strong>Tổng SL:</strong> {{ $phieu->total_quantity }} máy | <strong>Tổng giá trị:</strong> <strong style="color:var(--kt-crimson)">{{ \App\Helpers\DinhDangHelper::tienVnd($phieu->total_amount) }}</strong></p>
 
     <table class="qt-table" style="margin-top:14px">
         <thead>

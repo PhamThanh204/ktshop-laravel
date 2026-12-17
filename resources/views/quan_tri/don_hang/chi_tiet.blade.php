@@ -31,7 +31,7 @@
             <h3 style="margin:0 0 8px">Thanh toán &amp; Trạng thái</h3>
             <p style="margin:4px 0"><strong>Phương thức:</strong> {{ \App\Helpers\DinhDangHelper::phuongThucThanhToan($order->payment_method) }}</p>
             <p style="margin:4px 0"><strong>Trạng thái TT:</strong> <span class="huy-hieu {{ \App\Helpers\DinhDangHelper::trangThaiThanhToan($order->payment_status)['lop'] }}">{{ \App\Helpers\DinhDangHelper::trangThaiThanhToan($order->payment_status)['nhan'] }}</span></p>
-            <p style="margin:4px 0"><strong>Tổng tiền:</strong> <strong style="color:#d70018;font-size:18px">{{ \App\Helpers\DinhDangHelper::tienVnd($order->total_amount) }}</strong> (Giảm: {{ \App\Helpers\DinhDangHelper::tienVnd($order->discount_amount) }})</p>
+            <p style="margin:4px 0"><strong>Tổng tiền:</strong> <strong style="color:var(--kt-crimson);font-size:18px">{{ \App\Helpers\DinhDangHelper::tienVnd($order->total_amount) }}</strong> (Giảm: {{ \App\Helpers\DinhDangHelper::tienVnd($order->discount_amount) }})</p>
         </div>
     </div>
 </div>
@@ -53,9 +53,9 @@
                     <td>{{ \App\Helpers\DinhDangHelper::tienVnd($it->unit_cost) }}</td>
                     <td>
                         @forelse($imeis as $im)
-                            <div><code>{{ $im->imei }}</code> <small style="color:#16a34a">(BH đến {{ $im->warranty_end_date?->format('d/m/Y') }})</small></div>
+                            <div><code>{{ $im->imei }}</code> <small style="color:var(--kt-emerald-text)">(BH đến {{ $im->warranty_end_date?->format('d/m/Y') }})</small></div>
                         @empty
-                            <span style="color:#94a3b8">Chưa xuất kho IMEI</span>
+                            <span style="color:var(--kt-ink-secondary)">Chưa xuất kho IMEI</span>
                         @endforelse
                     </td>
                 </tr>

@@ -57,7 +57,7 @@
     padding: 0 14px;
     border-radius: 10px;
     border: 0;
-    background: var(--kt-cobalt);
+    background: var(--kt-crimson-solid);
     color: #FFFFFF;
     font-size: 13px;
     font-weight: 700;
@@ -65,7 +65,7 @@
     cursor: pointer;
     transition: background-color 180ms var(--kt-ease);
   }
-  .kt-auth-otp-btn:hover { background: var(--kt-cobalt-hover); }
+  .kt-auth-otp-btn:hover { background: var(--kt-crimson-hover); }
   .kt-auth-otp-btn:disabled { opacity: 0.65; cursor: not-allowed; }
   .kt-auth-otp-step {
     margin-top: 16px;
@@ -111,7 +111,7 @@
     height: 44px;
     border: 0;
     border-radius: 10px;
-    background: var(--kt-crimson);
+    background: var(--kt-crimson-solid);
     color: #FFFFFF;
     font-size: 14px;
     font-weight: 700;

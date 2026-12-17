@@ -9,7 +9,7 @@
 </div>
 <div class="qt-card">
     <p><strong>Nhà cung cấp:</strong> {{ $phieu->supplier?->name }} | <strong>Kho:</strong> {{ $phieu->warehouse?->name }} | <strong>Người lập:</strong> {{ $phieu->creator?->full_name }}</p>
-    <p><strong>Ngày nhập:</strong> {{ $phieu->import_date?->format('d/m/Y H:i') }} | <strong>Tổng số lượng:</strong> {{ $phieu->total_quantity }} máy | <strong>Tổng giá trị:</strong> <strong style="color:#d70018">{{ \App\Helpers\DinhDangHelper::tienVnd($phieu->total_amount) }}</strong></p>
+    <p><strong>Ngày nhập:</strong> {{ $phieu->import_date?->format('d/m/Y H:i') }} | <strong>Tổng số lượng:</strong> {{ $phieu->total_quantity }} máy | <strong>Tổng giá trị:</strong> <strong style="color:var(--kt-crimson)">{{ \App\Helpers\DinhDangHelper::tienVnd($phieu->total_amount) }}</strong></p>
 
     <table class="qt-table" style="margin-top:14px">
         <thead>
@@ -24,7 +24,7 @@
                     <td>
                         <div style="display:flex;flex-wrap:wrap;gap:6px">
                             @foreach($it->imeis as $im)
-                                <code style="background:#f1f5f9;padding:3px 7px;border-radius:5px;font-size:12px">{{ $im->imei }}</code>
+                                <code style="background:var(--kt-surface-recessed);padding:3px 7px;border-radius:5px;font-size:12px">{{ $im->imei }}</code>
                             @endforeach
                         </div>
                     </td>

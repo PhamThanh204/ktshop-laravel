@@ -52,8 +52,8 @@
     border-radius: 10px;
     margin-bottom: 16px;
     font-size: 13px;
-    background: rgba(229, 57, 53, 0.10);
-    border: 1px solid rgba(229, 57, 53, 0.28);
+    background: var(--kt-accent-soft);
+    border: 1px solid var(--kt-accent-border);
     color: var(--kt-crimson);
   }
   .kt-auth-pass-wrap {
@@ -104,7 +104,7 @@
     height: 44px;
     border: 0;
     border-radius: 10px;
-    background: var(--kt-cobalt);
+    background: var(--kt-crimson-solid);
     color: #FFFFFF;
     font-size: 14px;
     font-weight: 700;
@@ -116,7 +116,7 @@
     transition: background-color 180ms var(--kt-ease), transform 180ms var(--kt-ease);
   }
   .kt-auth-submit:hover {
-    background: var(--kt-cobalt-hover);
+    background: var(--kt-crimson-hover);
   }
   .kt-auth-submit:active {
     transform: scale(0.99);

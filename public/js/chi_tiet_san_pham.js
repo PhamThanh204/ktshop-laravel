@@ -194,23 +194,23 @@
         const res = await window.KTApi.get(url);
         const ds = res.du_lieu?.danh_sach || [];
         if (ds.length === 0) {
-          box.innerHTML = `<p class="text-center py-4 mb-0" style="color:#829AB1">Chưa có đánh giá nào ở mức sao này.</p>`;
+          box.innerHTML = `<p class="text-center py-4 mb-0 kt-text-muted">Chưa có đánh giá nào ở mức sao này.</p>`;
           return;
         }
         box.innerHTML = ds.map(dg => `
-          <div style="border-bottom:1px solid #EBF3FA;padding:14px 0">
+          <div style="border-bottom:1px solid var(--kt-border);padding:14px 0">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
               <div class="d-flex align-items-center flex-wrap gap-2">
-                <strong style="color:#102A43">${chongXss(dg.nguoi_danh_gia?.ho_ten || 'Khách hàng')}</strong>
+                <strong class="kt-text-ink">${chongXss(dg.nguoi_danh_gia?.ho_ten || 'Khách hàng')}</strong>
                 ${dg.da_mua_tai_shop ? '<span class="huy-hieu huy-hieu-xanh-la"><i class="ph ph-check" aria-hidden="true"></i> Đã mua tại KT Shop</span>' : ''}
               </div>
-              <span style="color:#829AB1;font-size:12px">${chongXss(dg.ngay_tao)}</span>
+              <span class="kt-text-muted so-lieu" style="font-size:12px">${chongXss(dg.ngay_tao)}</span>
             </div>
-            <div class="d-flex align-items-center gap-1 my-1" style="color:#FFB800;font-size:15px">
+            <div class="d-flex align-items-center gap-1 my-1" style="color:var(--kt-gold);font-size:15px">
               ${taoHtmlSao(dg.so_sao)}
-              ${dg.tieu_de ? `<strong style="color:#102A43;font-size:14px;margin-left:6px">${chongXss(dg.tieu_de)}</strong>` : ''}
+              ${dg.tieu_de ? `<strong class="kt-text-ink" style="font-size:14px;margin-left:6px">${chongXss(dg.tieu_de)}</strong>` : ''}
             </div>
-            <p style="margin:6px 0 0;color:#486581;font-size:14px">${chongXss(dg.noi_dung)}</p>
+            <p class="kt-text-muted" style="margin:6px 0 0;font-size:14px">${chongXss(dg.noi_dung)}</p>
             ${dg.phan_hoi_quan_tri ? `<div class="ct-review-reply"><strong>KT Shop phản hồi:</strong> ${chongXss(dg.phan_hoi_quan_tri)}</div>` : ''}
           </div>
         `).join('');

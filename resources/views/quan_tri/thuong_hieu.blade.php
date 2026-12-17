@@ -56,7 +56,7 @@
                             <td>
                                 <form action="{{ url('/quan-tri/thuong-hieu/'.$th->id) }}" method="POST" onsubmit="return confirm('Xóa thương hiệu này?')">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="nut nut-vien nut-nho" style="color:#dc2626">Xóa</button>
+                                    <button type="submit" class="nut nut-vien nut-nho" style="color:var(--kt-crimson)">Xóa</button>
                                 </form>
                             </td>
                         </tr>

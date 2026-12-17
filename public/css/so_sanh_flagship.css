@@ -147,8 +147,8 @@
   height: 40px;
   padding: 0 14px;
   border-radius: 10px;
-  border: 1px solid var(--kt-cobalt);
-  background: var(--kt-cobalt);
+  border: 1px solid var(--kt-crimson-solid);
+  background: var(--kt-crimson-solid);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
@@ -158,8 +158,8 @@
 }
 
 .cmp-btn-add-top:hover {
-  background: var(--kt-cobalt-hover);
-  border-color: var(--kt-cobalt-hover);
+  background: var(--kt-crimson-hover);
+  border-color: var(--kt-crimson-hover);
   transform: translateY(-1px);
 }
 
@@ -200,18 +200,18 @@
 }
 
 .cmp-highlight-icon.la-gia {
-  background: rgba(229, 57, 53, 0.12);
-  color: var(--kt-crimson);
+  background: var(--kt-accent-soft);
+  color: var(--kt-accent);
 }
 
 .cmp-highlight-icon.la-pin {
-  background: rgba(16, 185, 129, 0.12);
+  background: var(--kt-emerald-soft);
   color: var(--kt-emerald);
 }
 
 .cmp-highlight-icon.la-hieu-nang {
-  background: var(--kt-cobalt-soft);
-  color: var(--kt-cobalt);
+  background: var(--kt-warm-soft);
+  color: var(--kt-warm-text);
 }
 
 .cmp-highlight-body {
@@ -266,10 +266,10 @@
   margin-bottom: 24px;
 }
 
-/* Sticky Compare Header (Desktop: top 116px khớp Header 2 tầng, Mobile: top 56px, z-index 20) */
+/* Sticky Compare Header (Desktop: top 108px khớp Header 68px + 40px, Mobile: top 56px, z-index 20) */
 .cmp-sticky-bar {
   position: sticky;
-  top: 116px;
+  top: 108px;
   z-index: 20;
   display: none;
   grid-template-columns: 210px repeat(var(--cmp-slots, 3), minmax(0, 1fr));
@@ -382,8 +382,8 @@
   height: 32px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid var(--kt-crimson);
-  background: var(--kt-crimson);
+  border: 1px solid var(--kt-crimson-solid);
+  background: var(--kt-crimson-solid);
   color: #FFFFFF;
   font-size: 12px;
   font-weight: 700;
@@ -655,8 +655,8 @@
   height: 38px;
   padding: 0 12px;
   border-radius: 9px;
-  border: 1px solid var(--kt-crimson);
-  background: var(--kt-crimson);
+  border: 1px solid var(--kt-crimson-solid);
+  background: var(--kt-crimson-solid);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
@@ -1014,7 +1014,8 @@
 }
 
 .cmp-suggest-btn:hover:not(:disabled) {
-  background: var(--kt-cobalt);
+  background: var(--kt-crimson-solid);
+  border-color: var(--kt-crimson-solid);
   color: #FFFFFF;
 }
 
@@ -1181,8 +1182,8 @@
   height: 34px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid var(--kt-cobalt);
-  background: var(--kt-cobalt);
+  border: 1px solid var(--kt-crimson-solid);
+  background: var(--kt-crimson-solid);
   color: #FFFFFF;
   font-size: 12.5px;
   font-weight: 700;
@@ -1196,7 +1197,8 @@
 }
 
 .cmp-modal-pick-btn:hover:not(:disabled) {
-  background: var(--kt-cobalt-hover);
+  background: var(--kt-crimson-hover);
+  border-color: var(--kt-crimson-hover);
 }
 
 .cmp-modal-pick-btn:disabled {
@@ -1226,7 +1228,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .cmp-page {
     margin-top: 12px;
     margin-bottom: 24px;

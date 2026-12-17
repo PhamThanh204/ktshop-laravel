@@ -3,9 +3,12 @@
 @section('tieu_de', 'Đơn hàng của tôi | KT Shop')
 
 @section('noi_dung')
-<div class="khung-chinh" style="margin-top:16px">
+<div class="khung-chinh" style="margin-top:20px;margin-bottom:32px">
     <div class="khoi-noi-dung">
-        <h1 style="margin:0 0 14px;font-size:22px;font-weight:800;display:flex;align-items:center;gap:8px"><i class="ph-duotone ph-package" style="color:var(--sa-tuong-tac)" aria-hidden="true"></i><span>Lịch sử đơn hàng của tôi</span></h1>
+        <h1 class="tieu-de-trang mb-3">
+            <i class="ph-duotone ph-package" style="color:var(--kt-accent)" aria-hidden="true"></i>
+            <span>Lịch sử đơn hàng của tôi</span>
+        </h1>
 
         @php
             $tabs = [
@@ -19,7 +22,7 @@
             ];
         @endphp
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+        <div class="d-flex gap-2 flex-wrap mb-3">
             @foreach($tabs as $key => $label)
                 <a href="{{ url('/don-hang'.($key ? '?trang_thai='.$key : '')) }}" class="nut nut-nho {{ ($trangThaiHienTai ?? '') === $key ? 'nut-den' : 'nut-vien' }}">
                     {{ $label }}
@@ -32,42 +35,43 @@
                 $ttDon = \App\Helpers\DinhDangHelper::trangThaiDonHang($don->order_status);
                 $ttPay = \App\Helpers\DinhDangHelper::trangThaiThanhToan($don->payment_status);
             @endphp
-            <div style="border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin-bottom:14px">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #f1f5f9">
+            <article class="the-don-hang">
+                <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap pb-2" style="border-bottom:1px solid var(--kt-border)">
                     <div>
-                        <strong style="font-size:15px">Mã đơn: #{{ $don->order_code }}</strong>
-                        <span style="color:#6b7280;font-size:12px;margin-left:10px">Đặt lúc {{ $don->ordered_at?->format('d/m/Y H:i') }}</span>
+                        <strong class="kt-text-ink so-lieu" style="font-size:15px">Mã đơn: #{{ $don->order_code }}</strong>
+                        <span class="kt-text-muted so-lieu ms-2" style="font-size:12px">Đặt lúc {{ $don->ordered_at?->format('d/m/Y H:i') }}</span>
                     </div>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <div class="d-flex gap-2 flex-wrap">
                         <span class="huy-hieu {{ $ttDon['lop'] }}">{{ $ttDon['nhan'] }}</span>
                         <span class="huy-hieu {{ $ttPay['lop'] }}">{{ $ttPay['nhan'] }}</span>
                     </div>
                 </div>
 
                 @foreach($don->items as $it)
-                    <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:13px">
-                        <span><strong>{{ $it->product_name }}</strong> ({{ $it->variant_name }}) × {{ $it->quantity }}</span>
-                        <strong>{{ \App\Helpers\DinhDangHelper::tienVnd($it->line_total) }}</strong>
+                    <div class="d-flex justify-content-between py-2 kt-text-ink" style="font-size:13.5px">
+                        <span><strong>{{ $it->product_name }}</strong> <span class="kt-text-muted">({{ $it->variant_name }}) × {{ $it->quantity }}</span></span>
+                        <strong class="so-lieu">{{ \App\Helpers\DinhDangHelper::tienVnd($it->line_total) }}</strong>
                     </div>
                 @endforeach
 
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #f1f5f9">
-                    <div>Tổng thanh toán: <strong style="font-size:17px;color:#d70018">{{ \App\Helpers\DinhDangHelper::tienVnd($don->total_amount) }}</strong></div>
-                    <div style="display:flex;gap:8px">
+                <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap pt-2" style="border-top:1px solid var(--kt-border)">
+                    <div class="kt-text-muted">Tổng thanh toán: <strong class="kt-text-price so-lieu" style="font-size:17px">{{ \App\Helpers\DinhDangHelper::tienVnd($don->total_amount) }}</strong></div>
+                    <div class="d-flex gap-2">
                         @if($don->payment_method === 'payos' && $don->payment_status !== 'paid' && $don->order_status !== 'cancelled')
-                            <a href="{{ url('/thanh-toan/payos/'.$don->order_code) }}" class="nut nut-xanh nut-nho">Quét QR payOS</a>
+                            <a href="{{ url('/thanh-toan/payos/'.$don->order_code) }}" class="nut nut-xanh nut-nho">Quét QR PayOS</a>
                         @endif
-                        <a href="{{ url('/don-hang/'.$don->order_code) }}" class="nut nut-vang nut-nho">Xem chi tiết &amp; IMEI</a>
+                        <a href="{{ url('/don-hang/'.$don->order_code) }}" class="nut nut-vien nut-nho">Xem chi tiết &amp; IMEI</a>
                     </div>
                 </div>
-            </div>
+            </article>
         @empty
-            <div style="text-align:center;padding:36px 16px;color:#6b7280">
-                Chưa có đơn hàng nào trong mục này. <a href="{{ url('/dien-thoai') }}" style="color:#2563eb;font-weight:700">Mua sắm ngay →</a>
+            <div class="text-center py-5 kt-text-muted">
+                Chưa có đơn hàng nào trong mục này.
+                <a href="{{ url('/dien-thoai') }}" class="kt-text-accent fw-bold ms-1">Mua sắm ngay</a>
             </div>
         @endforelse
 
-        <div style="margin-top:16px">{{ $donHang->links() }}</div>
+        <div class="mt-3">{{ $donHang->links() }}</div>
     </div>
 </div>
 @endsection

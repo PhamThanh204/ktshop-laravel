@@ -37,7 +37,7 @@
             <tbody>
                 @foreach($khuyenMai as $km)
                     <tr>
-                        <td><strong style="color:#2563eb">{{ $km->code }}</strong></td>
+                        <td><strong style="color:var(--kt-accent)">{{ $km->code }}</strong></td>
                         <td>{{ $km->name }}</td>
                         <td><strong>{{ $km->discount_type === 'percentage' ? $km->discount_value.'%' : \App\Helpers\DinhDangHelper::tienVnd($km->discount_value) }}</strong></td>
                         <td>{{ \App\Helpers\DinhDangHelper::tienVnd($km->min_order_amount) }}</td>

@@ -104,7 +104,7 @@
         <strong style="display:block;margin-bottom:8px;font-size:13px">Tính năng &amp; Nhu cầu:</strong>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px">
             @foreach($tinhNang as $f)
-                <label style="display:inline-flex;align-items:center;gap:6px;background:#f8fafc;padding:6px 10px;border-radius:8px;border:1px solid #e2e8f0;font-size:12px">
+                <label style="display:inline-flex;align-items:center;gap:6px;background:var(--kt-surface-recessed);padding:6px 10px;border-radius:8px;border:1px solid var(--kt-border-strong);font-size:12px">
                     <input type="checkbox" name="features[]" value="{{ $f->id }}" @checked(in_array($f->id, $selectedFeatures, true))>
                     <span>{{ $f->name }}</span>
                 </label>
@@ -129,7 +129,7 @@
                             <td><code>{{ $v->sku }}</code></td>
                             <td><strong>{{ $v->variant_name }}</strong></td>
                             <td>{{ $v->ram }} / {{ $v->storage }}</td>
-                            <td style="color:#d70018;font-weight:700">{{ \App\Helpers\DinhDangHelper::tienVnd($v->sale_price) }}</td>
+                            <td style="color:var(--kt-crimson);font-weight:700">{{ \App\Helpers\DinhDangHelper::tienVnd($v->sale_price) }}</td>
                             <td>{{ \App\Helpers\DinhDangHelper::tienVnd($v->cost_price) }}</td>
                             <td><strong>{{ $v->stock_quantity }}</strong> máy</td>
                         </tr>

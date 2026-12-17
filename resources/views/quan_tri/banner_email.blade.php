@@ -34,7 +34,7 @@
                 @foreach($banners as $b)
                     <tr>
                         <td><img src="{{ asset(ltrim($b->image_url, '/')) }}" alt="{{ $b->title }}" style="height:44px;border-radius:6px"></td>
-                        <td><strong>{{ $b->title }}</strong><br><small style="color:#64748b">{{ $b->link_url }}</small></td>
+                        <td><strong>{{ $b->title }}</strong><br><small style="color:var(--kt-ink-secondary)">{{ $b->link_url }}</small></td>
                         <td><code>{{ $b->position }}</code></td>
                         <td>
                             <form action="{{ url('/quan-tri/banner/'.$b->id.'/trang-thai') }}" method="POST">

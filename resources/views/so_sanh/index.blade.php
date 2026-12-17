@@ -125,7 +125,7 @@
                 class="cmp-board-wrap"
                 style="--cmp-slots:{{ $soSlotDesktop }};--cmp-mobile-header-cols:{{ $mobileHeaderCols }};--cmp-mobile-spec-cols:{{ $mobileSpecCols }}"
             >
-                {{-- Sticky Compare Header (Desktop: top 68px, Mobile: top 56px, z-index 20) --}}
+                {{-- Sticky Compare Header (Desktop: top 108px, Mobile: top 56px, z-index 20) --}}
                 <div id="kt-cmp-sticky-bar" class="cmp-sticky-bar" aria-label="Thanh sản phẩm đang so sánh">
                     <div class="cmp-sticky-lead">
                         <span class="cmp-sticky-lead-title">Đang so sánh {{ $soLuongSp }}/3</span>

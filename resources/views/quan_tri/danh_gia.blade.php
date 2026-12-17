@@ -1,7 +1,7 @@
 @extends('bo_cuc.quan_tri')
 
 @section('tieu_de', 'Quản lý Đánh giá khách hàng | KT Shop Admin')
-@section('tieu_de_trang', '⭐ Quản lý & Phản hồi đánh giá khách hàng')
+@section('tieu_de_trang', 'Quản lý & Phản hồi đánh giá khách hàng')
 
 @section('noi_dung')
 <div class="qt-card">
@@ -13,14 +13,14 @@
     </div>
 
     @foreach($danhGia as $dg)
-        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px">
+        <div class="qt-review-card">
             <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
                 <div>
                     <strong>{{ $dg->user?->full_name }}</strong> đánh giá
                     <a href="{{ url('/san-pham/'.($dg->product?->slug ?? '')) }}" style="color:var(--kt-cobalt);font-weight:700">{{ $dg->product?->name }}</a>
                     <span style="color:var(--kt-gold);margin-left:8px;display:inline-flex;gap:2px">@for($i = 1; $i <= (int) $dg->rating; $i++)<i class="ph-fill ph-star" aria-hidden="true"></i>@endfor</span>
                 </div>
-                <span style="font-size:12px;color:#64748b">{{ $dg->created_at?->format('d/m/Y H:i') }}</span>
+                <span class="kt-text-muted so-lieu" style="font-size:12px">{{ $dg->created_at?->format('d/m/Y H:i') }}</span>
             </div>
             <p style="margin:8px 0"><strong>{{ $dg->title }}</strong> — {{ $dg->comment }}</p>
 

@@ -13,7 +13,7 @@
     <div class="ct-section-card" style="max-width:900px;margin:0 auto">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-3 mb-4 border-bottom">
             <div>
-                <span class="huy-hieu huy-hieu-xanh-duong d-inline-flex align-items-center gap-1">
+                <span class="huy-hieu huy-hieu-cam d-inline-flex align-items-center gap-1">
                     <i class="ph-duotone ph-qr-code" aria-hidden="true"></i>
                     <span>Cổng thanh toán VietQR PayOS</span>
                 </span>
@@ -23,7 +23,7 @@
             </div>
             <div class="text-md-end">
                 <div style="font-size:12.5px;color:var(--ss-chu-phu)">Thời gian giữ mã VietQR còn lại</div>
-                <div id="kt-payos-countdown" class="so-lieu" style="font-size:26px;font-weight:800;color:var(--sa-chinh)">
+                <div id="kt-payos-countdown" class="so-lieu kt-text-price" style="font-size:26px;font-weight:800">
                     {{ sprintf('%02d:%02d', intdiv($conLaiGiay, 60), $conLaiGiay % 60) }}
                 </div>
             </div>
