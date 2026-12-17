@@ -1,0 +1,387 @@
+/* ==========================================================================
+   KT SHOP - GIAO DIỆN QUẢN TRỊ & KHO IMEI (60-30-10 CÔNG NGHỆ XANH DƯƠNG)
+   Sidebar: #1B365D | Active: #0066FF | CTA Cảnh báo/Ưu tiên: #FF5A00 | Nền: #F4F8FC
+   ========================================================================== */
+
+body.quan-tri-body {
+  background: var(--sd-nen-trang, #F4F8FC);
+  color: var(--ss-chu-chinh, #102A43);
+  margin: 0;
+  font-family: var(--font-chinh, 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, sans-serif);
+}
+
+.qt-khung {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.qt-sidebar {
+  background: var(--ss-xanh-dam, #1B365D);
+  color: #DCE6F1;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.qt-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 12px;
+}
+
+.qt-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  min-width: 0;
+}
+.qt-logo-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--sa-chinh, #FF5A00);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.qt-logo strong {
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  display: block;
+}
+.qt-logo-sub {
+  font-size: 11px;
+  color: #9FB3C8;
+}
+
+.qt-nhom-menu {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #829AB1;
+  font-weight: 700;
+  padding: 12px 10px 4px;
+}
+
+.qt-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: #DCE6F1;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  transition: background 0.15s, color 0.15s;
+}
+.qt-menu-link:hover {
+  background: var(--ss-xanh-vua, #2C4C76);
+  color: #FFFFFF;
+}
+.qt-menu-link.active {
+  background: var(--sa-tuong-tac, #0066FF);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.qt-sidebar-chan {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.qt-menu-link.qt-menu-trang-chu {
+  background: rgba(255, 90, 0, 0.18);
+  border: 1px solid rgba(255, 90, 0, 0.42);
+  color: #FFD7BF;
+}
+.qt-menu-link.qt-menu-trang-chu:hover {
+  background: var(--sa-chinh, #FF5A00);
+  border-color: var(--sa-chinh, #FF5A00);
+  color: #FFFFFF;
+}
+
+.qt-noi-dung {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.qt-topbar {
+  background: var(--sd-be-mat, #FFFFFF);
+  border-bottom: 1px solid var(--sd-vien-manh, #D8E4F0);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.qt-topbar-trai {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.qt-topbar-tieu-de {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--ss-chu-chinh, #102A43);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.qt-topbar-phai {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.qt-nut-menu-mobile,
+.qt-dong-sidebar-mobile {
+  display: none;
+  border: 1px solid var(--sd-vien-manh, #D8E4F0);
+  background: var(--sd-tint-nhe, #EBF3FA);
+  color: var(--ss-xanh-dam, #1B365D);
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.qt-dong-sidebar-mobile {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+.qt-sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 42, 67, 0.56);
+  z-index: 990;
+}
+.qt-sidebar-overlay.hien { display: block; }
+
+.qt-main {
+  padding: 22px 24px 40px;
+}
+
+.qt-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.qt-kpi-card {
+  background: var(--sd-be-mat, #FFFFFF);
+  border: 1px solid var(--sd-vien-manh, #D8E4F0);
+  border-radius: var(--bo-goc-lon, 16px);
+  padding: 16px 18px;
+  box-shadow: var(--bong-nhe, 0 2px 8px -2px rgba(16, 42, 67, 0.06));
+}
+.qt-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.qt-kpi-label {
+  font-size: 12px;
+  color: var(--ss-chu-phu, #486581);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.qt-kpi-val {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ss-chu-chinh, #102A43);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.qt-kpi-val.la-tuong-tac { color: var(--sa-tuong-tac, #0066FF); }
+.qt-kpi-val.la-thanh-cong { color: var(--tt-thanh-cong, #0F9D58); }
+.qt-kpi-val.la-cam { color: var(--sa-chinh, #FF5A00); }
+.qt-kpi-phu {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tt-canh-bao, #E37400);
+}
+
+.qt-card {
+  background: var(--sd-be-mat, #FFFFFF);
+  border: 1px solid var(--sd-vien-manh, #D8E4F0);
+  border-radius: var(--bo-goc-lon, 16px);
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--bong-nhe, 0 2px 8px -2px rgba(16, 42, 67, 0.06));
+}
+.qt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.qt-card-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ss-chu-chinh, #102A43);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qt-table-wrap { overflow-x: auto; }
+.qt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.qt-table th {
+  background: var(--sd-tint-nhe, #EBF3FA);
+  color: var(--ss-chu-chinh, #102A43);
+  font-weight: 700;
+  text-align: left;
+  padding: 11px 12px;
+  border-bottom: 1.5px solid var(--sd-vien-manh, #D8E4F0);
+  white-space: nowrap;
+}
+.qt-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--sd-vien-manh, #D8E4F0);
+  color: var(--ss-chu-chinh, #102A43);
+  vertical-align: middle;
+}
+.qt-table tr:hover td { background: #F9FCFF; }
+
+.qt-imei-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--sd-vien-manh, #D8E4F0);
+  border-radius: 8px;
+  background: var(--sd-be-mat, #FFFFFF);
+  color: var(--ss-chu-chinh, #102A43);
+  font-family: 'Be Vietnam Pro', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.qt-imei-chip:hover { border-color: var(--sa-tuong-tac, #0066FF); }
+.qt-imei-chip.chon {
+  border-color: var(--sa-tuong-tac, #0066FF);
+  background: var(--sd-tint-nhe, #EBF3FA);
+  color: var(--ss-xanh-dam, #1B365D);
+  font-weight: 700;
+}
+
+/* ---------- KHỐI PHẢN HỒI JS NHẬP / XUẤT KHO IMEI ---------- */
+.qt-ket-qua-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.qt-ket-qua-loi {
+  background: var(--tt-loi-nen, #FCEBE9);
+  color: #A61E16;
+  border: 1px solid #F4B9B4;
+}
+.qt-ket-qua-hop-le {
+  background: var(--tt-thanh-cong-nen, #E7F6EE);
+  color: #0B6E3D;
+  border: 1px solid #B5E4CA;
+}
+.qt-ket-qua-tieu-de {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.qt-xuat-line-card {
+  background: var(--sd-tint-nhe, #EBF3FA);
+  border: 1px solid var(--sd-vien-manh, #D8E4F0);
+  border-radius: var(--bo-goc, 12px);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.qt-xuat-line-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.qt-xuat-meta {
+  font-size: 12px;
+  color: var(--ss-chu-phu, #486581);
+  margin-top: 2px;
+}
+.qt-xuat-can-chon {
+  color: var(--sa-chinh, #FF5A00);
+  font-weight: 800;
+}
+.qt-xuat-imei-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qt-trang-thai-nap {
+  color: var(--ss-chu-phu, #486581);
+  font-size: 13px;
+  margin: 8px 0;
+}
+
+@media (max-width: 991px) {
+  .qt-khung { grid-template-columns: 1fr; }
+  .qt-sidebar {
+    position: fixed;
+    top: 0;
+    left: -290px;
+    bottom: 0;
+    width: 272px;
+    max-width: 86vw;
+    z-index: 1000;
+    transition: left 0.25s ease;
+    box-shadow: var(--bong-noi, 0 14px 32px -10px rgba(16, 42, 67, 0.25));
+  }
+  .qt-sidebar.mo-drawer { left: 0; }
+  .qt-nut-menu-mobile,
+  .qt-dong-sidebar-mobile { display: inline-flex; }
+  .qt-topbar { padding: 10px 14px; }
+  .qt-main { padding: 16px 14px 32px; }
+  .chi-tiet-hai-cot { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 640px) {
+  .qt-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .qt-kpi-val { font-size: 19px; }
+  .qt-card { padding: 14px; }
+  .qt-topbar-tieu-de { font-size: 14.5px; }
+}
