@@ -1,0 +1,20 @@
+{
+  "name": "KT Shop - Điện thoại chính hãng & Kho IMEI",
+  "short_name": "KT Shop",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1120",
+  "theme_color": "#0B1120",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/hinh_anh/bieu_tuong/logo-ktshop-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

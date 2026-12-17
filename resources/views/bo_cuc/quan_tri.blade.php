@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#0B1120">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=2">
     <title>@yield('tieu_de', 'Quản trị KT Shop & Kho IMEI')</title>
     <script>
         (function () {
@@ -37,7 +42,7 @@
     <aside class="qt-sidebar" id="qt-sidebar" aria-label="Điều hướng quản trị">
         <div class="qt-logo-row">
             <a href="{{ url('/quan-tri') }}" class="qt-logo">
-                <span class="qt-logo-icon"><i class="ph-duotone ph-device-mobile" style="font-size:20px" aria-hidden="true"></i></span>
+                <span class="qt-logo-icon" style="background:transparent;padding:0;overflow:hidden"><img src="{{ asset('favicon.svg') }}?v=2" width="32" height="32" alt="KT Shop"></span>
                 <div>
                     <strong>QUẢN TRỊ KT SHOP</strong>
                     <div style="font-size:11px;color:rgba(255,255,255,0.62)">Hệ thống Kho IMEI &amp; Bán lẻ</div>
