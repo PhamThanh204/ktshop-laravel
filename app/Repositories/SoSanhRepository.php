@@ -27,6 +27,43 @@ class SoSanhRepository
     ];
 
     /**
+     * Trả về cấu trúc ma trận so sánh rỗng (không tốn truy vấn DB).
+     *
+     * @return array<string, mixed>
+     */
+    public function maTranRong(): array
+    {
+        return [
+            'comparison_id' => null,
+            'so_luong' => 0,
+            'san_pham' => [],
+            'nhom_thong_so' => [],
+            'tom_tat_noi_bat' => null,
+        ];
+    }
+
+    /**
+     * Chỉ đọc phiên so sánh hiện có (không tự INSERT bản ghi rỗng khi khách chỉ xem trang).
+     */
+    public function layPhienSoSanhHienTai(?int $userId, string $sessionKey): ?ProductComparison
+    {
+        if ($userId !== null) {
+            return ProductComparison::query()
+                ->where('user_id', $userId)
+                ->first();
+        }
+
+        if ($sessionKey === '') {
+            return null;
+        }
+
+        return ProductComparison::query()
+            ->where('session_key', $sessionKey)
+            ->whereNull('user_id')
+            ->first();
+    }
+
+    /**
      * Lấy hoặc tạo phiên so sánh theo user_id (đã đăng nhập) hoặc session_key (khách vãng lai).
      */
     public function layHoacTaoPhienSoSanh(?int $userId, string $sessionKey): ProductComparison

@@ -15,11 +15,13 @@
         ->take(3);
     $dsYeuThich = $yeuThichIds ?? session('kt_yeu_thich_ids', []);
     $daYeuThich = is_array($dsYeuThich) && in_array((int) $sp->id, array_map('intval', $dsYeuThich), true);
-    $dsSoSanhIds = collect($soSanhHeader['san_pham'] ?? [])->pluck('product_id')->map(fn ($id) => (int) $id)->all();
+    $dsSoSanhIds = array_map(static fn (array $item): int => (int) ($item['product_id'] ?? 0), $soSanhHeader['san_pham'] ?? []);
     $dangSoSanh = in_array((int) $sp->id, $dsSoSanhIds, true);
     $conHang = $bienThe && (int) $bienThe->stock_quantity > 0;
-    $luotXem = (int) ($sp->tong_luot_xem ?? $sp->viewCounter?->view_count ?? 0);
     $hienLuotXem = (bool) ($hienLuotXem ?? false);
+    $luotXem = $hienLuotXem
+        ? (int) ($sp->tong_luot_xem ?? ($sp->relationLoaded('viewCounter') ? $sp->viewCounter?->view_count : 0) ?? 0)
+        : 0;
     $laFlashSale = (bool) ($laFlashSale ?? false);
 
     $diemSao = (float) ($sp->avg_rating ?? 0);
@@ -81,7 +83,7 @@
     </div>
 
     <a href="{{ url('/san-pham/'.$sp->slug) }}" class="anh-san-pham-khung">
-        <img src="{{ asset(ltrim($anh, '/')) }}" alt="{{ $sp->name }}" width="240" height="240" loading="lazy">
+        <img src="{{ asset(ltrim($anh, '/')) }}" alt="{{ $sp->name }}" width="240" height="240" loading="lazy" decoding="async">
     </a>
 
     @if($bienTheTheoRom->isNotEmpty())

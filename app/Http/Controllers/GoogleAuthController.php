@@ -27,13 +27,28 @@ class GoogleAuthController extends Controller
     /**
      * GET /dang-nhap/google — Chuyển hướng sang trang xác thực OAuth 2.0 của Google.
      */
-    public function chuyenHuongGoogle(): RedirectResponse
+    public function chuyenHuongGoogle(Request $request): RedirectResponse
     {
         if (! $this->daCauHinhGoogleThat()) {
             return redirect('/dang-nhap')->with(
                 'loi',
                 'Tính năng đăng nhập bằng Google hiện chưa được cấu hình khóa ứng dụng (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET). Vui lòng đăng nhập bằng Email và mật khẩu.'
             );
+        }
+
+        // Nếu đang mở qua link alias Vercel (vd: ktshop-git-main-*.vercel.app) khác với host của GOOGLE_REDIRECT_URI,
+        // chuyển sang đúng domain chính trước khi khởi tạo Socialite để cookie state khớp với callback của Google.
+        $redirectUri = trim((string) config('services.google.redirect', ''));
+        $targetHost = (string) parse_url($redirectUri, PHP_URL_HOST);
+        $targetScheme = (string) (parse_url($redirectUri, PHP_URL_SCHEME) ?: 'https');
+        $currentHost = $request->getHost();
+        if (
+            $targetHost !== ''
+            && strcasecmp($targetHost, $currentHost) !== 0
+            && str_ends_with(strtolower($currentHost), '.vercel.app')
+            && str_ends_with(strtolower($targetHost), '.vercel.app')
+        ) {
+            return redirect()->away("{$targetScheme}://{$targetHost}/dang-nhap/google");
         }
 
         try {

@@ -32,6 +32,15 @@ class AppServiceProvider extends ServiceProvider
         }
 
         View::composer(['bo_cuc.khach_hang', 'thanh_phan.*', 'san_pham.*', 'trang_chu', 'tai_khoan.*'], static function ($view): void {
+            $request = request();
+            $cacheAttr = 'ktshop.shared_view_data';
+
+            if ($request->attributes->has($cacheAttr)) {
+                $view->with($request->attributes->get($cacheAttr));
+
+                return;
+            }
+
             try {
                 $sanPhamRepo = app(SanPhamRepository::class);
                 $soSanhRepo = app(SoSanhRepository::class);
@@ -48,32 +57,38 @@ class AppServiceProvider extends ServiceProvider
                         ->sum('quantity');
                 }
 
-                $soSanhData = ['so_luong' => 0, 'san_pham' => []];
-                if (request()->hasSession()) {
-                    $phien = $soSanhRepo->layHoacTaoPhienSoSanh($user?->id, request()->session()->getId());
-                    $soSanhData = $soSanhRepo->layMaTranSoSanh($phien);
+                $soSanhData = $soSanhRepo->maTranRong();
+                $coCookiePhien = $request->cookies->has((string) config('session.cookie'));
+                if ($request->hasSession() && ($user !== null || $coCookiePhien)) {
+                    $phien = $soSanhRepo->layPhienSoSanhHienTai($user?->id, $request->session()->getId());
+                    if ($phien !== null) {
+                        $soSanhData = $soSanhRepo->layMaTranSoSanh($phien);
+                    }
                 }
 
-                $yeuThichIds = $yeuThichService->layDanhSachIdYeuThich($user, request());
+                $yeuThichIds = $yeuThichService->layDanhSachIdYeuThich($user, $request);
 
-                $view->with([
+                $shared = [
                     'danhMucMenu' => $danhMucMenu,
                     'thuongHieuMenu' => $thuongHieuMenu,
                     'soLuongGioHang' => $soLuongGioHang,
                     'soSanhHeader' => $soSanhData,
                     'yeuThichIds' => $yeuThichIds,
                     'soLuongYeuThich' => count($yeuThichIds),
-                ]);
+                ];
             } catch (\Throwable) {
-                $view->with([
+                $shared = [
                     'danhMucMenu' => collect(),
                     'thuongHieuMenu' => collect(),
                     'soLuongGioHang' => 0,
-                    'soSanhHeader' => ['so_luong' => 0, 'san_pham' => []],
+                    'soSanhHeader' => ['comparison_id' => null, 'so_luong' => 0, 'san_pham' => [], 'nhom_thong_so' => [], 'tom_tat_noi_bat' => null],
                     'yeuThichIds' => [],
                     'soLuongYeuThich' => 0,
-                ]);
+                ];
             }
+
+            $request->attributes->set($cacheAttr, $shared);
+            $view->with($shared);
         });
     }
 }

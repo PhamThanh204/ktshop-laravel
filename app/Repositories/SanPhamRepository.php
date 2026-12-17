@@ -65,20 +65,19 @@ class SanPhamRepository
     }
 
     /**
-     * Lấy banner quảng cáo theo vị trí (có cache).
+     * Lấy banner quảng cáo theo vị trí (nạp 1 lần toàn bộ banner đang chạy vào cache rồi lọc trong PHP).
      */
     public function layBannerTheoViTri(string $viTri = 'hero_slider'): Collection
     {
-        return Cache::remember(
-            CacheService::KEY_BANNER_PREFIX.$viTri,
-            (int) config('ktshop.cache_ttl.banner', 900),
-            static function () use ($viTri): Collection {
+        $tatCa = Cache::remember(
+            CacheService::KEY_BANNER_PREFIX.'tat_ca',
+            (int) config('ktshop.cache_ttl.banner', 600),
+            static function (): Collection {
                 $now = now();
 
                 return BannerQuangCao::query()
                     ->select(['id', 'title', 'subtitle', 'image_url', 'link_url', 'position', 'badge_text', 'bg_color', 'sort_order'])
                     ->where('is_active', true)
-                    ->when($viTri !== 'tat_ca', static fn (Builder $q) => $q->where('position', $viTri))
                     ->where(static fn (Builder $q) => $q->whereNull('start_at')->orWhere('start_at', '<=', $now))
                     ->where(static fn (Builder $q) => $q->whereNull('end_at')->orWhere('end_at', '>=', $now))
                     ->orderBy('sort_order')
@@ -86,6 +85,12 @@ class SanPhamRepository
                     ->get();
             }
         );
+
+        if ($viTri === 'tat_ca') {
+            return $tatCa;
+        }
+
+        return $tatCa->where('position', $viTri)->values();
     }
 
     /**
@@ -157,7 +162,7 @@ class SanPhamRepository
     }
 
     /**
-     * Lấy bộ sưu tập sản phẩm hiển thị trang chủ (Eager Loading chống N+1 + Cache).
+     * Lấy bộ sưu tập sản phẩm hiển thị trang chủ (gom ID rồi hydrate 1 lượt duy nhất + Cache).
      *
      * @return array<string, Collection>
      */
@@ -165,11 +170,10 @@ class SanPhamRepository
     {
         return Cache::remember(
             CacheService::KEY_TRANG_CHU,
-            (int) config('ktshop.cache_ttl.trang_chu', 600),
+            (int) config('ktshop.cache_ttl.trang_chu', 300),
             function (): array {
-                $baseQuery = fn (): Builder => $this->khoiTaoTruyVanTheSanPham();
-
-                $giaSoc = $baseQuery()
+                $giaSocIds = Product::query()
+                    ->where('status', 'active')
                     ->whereExists(static function ($sub): void {
                         $sub->selectRaw('1')
                             ->from('product_variants as pv')
@@ -180,31 +184,52 @@ class SanPhamRepository
                     })
                     ->orderByRaw("(SELECT MAX(CASE WHEN pv.original_price > 0 THEN ((pv.original_price - pv.sale_price) * 100.0 / pv.original_price) ELSE 0 END) FROM product_variants pv WHERE pv.product_id = products.id AND pv.status = 'active') DESC")
                     ->limit(8)
-                    ->get();
+                    ->pluck('id')
+                    ->all();
 
-                $noiBat = $baseQuery()
+                $noiBatIds = Product::query()
+                    ->where('status', 'active')
                     ->where('is_featured', true)
                     ->orderByDesc('sold_count')
                     ->orderByDesc('avg_rating')
                     ->limit(8)
-                    ->get();
+                    ->pluck('id')
+                    ->all();
 
-                $banChay = $baseQuery()
+                $banChayIds = Product::query()
+                    ->where('status', 'active')
                     ->orderByDesc('sold_count')
                     ->orderByDesc('avg_rating')
                     ->limit(8)
-                    ->get();
+                    ->pluck('id')
+                    ->all();
 
-                $moiRaMat = $baseQuery()
+                $moiRaMatIds = Product::query()
+                    ->where('status', 'active')
                     ->orderByDesc('created_at')
                     ->limit(8)
-                    ->get();
+                    ->pluck('id')
+                    ->all();
+
+                $tatCaIds = array_values(array_unique(array_merge($giaSocIds, $noiBatIds, $banChayIds, $moiRaMatIds)));
+                $map = $tatCaIds === []
+                    ? collect()
+                    : $this->ganDefaultVariant(
+                        $this->khoiTaoTruyVanTheSanPham()
+                            ->whereIn('products.id', $tatCaIds)
+                            ->get()
+                    )->keyBy('id');
+
+                $anhXa = static fn (array $ids): Collection => collect($ids)
+                    ->map(static fn ($id) => $map->get($id))
+                    ->filter()
+                    ->values();
 
                 return [
-                    'gia_soc' => $giaSoc,
-                    'noi_bat' => $noiBat,
-                    'ban_chay' => $banChay,
-                    'moi_ra_mat' => $moiRaMat,
+                    'gia_soc' => $anhXa($giaSocIds),
+                    'noi_bat' => $anhXa($noiBatIds),
+                    'ban_chay' => $anhXa($banChayIds),
+                    'moi_ra_mat' => $anhXa($moiRaMatIds),
                 ];
             }
         );
@@ -384,7 +409,10 @@ class SanPhamRepository
             default => $query->orderByDesc('products.is_featured')->orderByDesc('products.sold_count')->orderByDesc('products.id'),
         };
 
-        return $query->paginate(max(1, min(48, $moiTrang)))->withQueryString();
+        $paginator = $query->paginate(max(1, min(48, $moiTrang)))->withQueryString();
+        $this->ganDefaultVariant($paginator->getCollection());
+
+        return $paginator;
     }
 
     /**
@@ -440,7 +468,7 @@ class SanPhamRepository
                 ->get();
 
             if ($uuTienTamGia->count() >= $gioiHan) {
-                return $uuTienTamGia;
+                return $this->ganDefaultVariant($uuTienTamGia);
             }
 
             $daCo = array_merge($loaiTruIds, $uuTienTamGia->pluck('id')->map(static fn ($id): int => (int) $id)->all());
@@ -451,14 +479,16 @@ class SanPhamRepository
                 ->limit($gioiHan - $uuTienTamGia->count())
                 ->get();
 
-            return $uuTienTamGia->concat($boSung)->values();
+            return $this->ganDefaultVariant($uuTienTamGia->concat($boSung)->values());
         }
 
-        return $query
-            ->orderByDesc('products.is_featured')
-            ->orderByDesc('products.sold_count')
-            ->limit($gioiHan)
-            ->get();
+        return $this->ganDefaultVariant(
+            $query
+                ->orderByDesc('products.is_featured')
+                ->orderByDesc('products.sold_count')
+                ->limit($gioiHan)
+                ->get()
+        );
     }
 
     /**
@@ -466,7 +496,7 @@ class SanPhamRepository
      */
     public function layChiTietTheoSlug(string $slug): ?Product
     {
-        return Product::query()
+        $product = Product::query()
             ->where('slug', $slug)
             ->where('status', 'active')
             ->with([
@@ -479,6 +509,13 @@ class SanPhamRepository
                 'features:id,name,slug,feature_group',
             ])
             ->first();
+
+        if ($product !== null) {
+            $macDinh = $product->variants->firstWhere('status', 'active') ?? $product->variants->first();
+            $product->setRelation('defaultVariant', $macDinh);
+        }
+
+        return $product;
     }
 
     /**
@@ -511,16 +548,18 @@ class SanPhamRepository
      */
     public function laySanPhamLienQuan(Product $sanPham, int $gioiHan = 4): Collection
     {
-        return $this->khoiTaoTruyVanTheSanPham()
-            ->where('products.id', '!=', $sanPham->id)
-            ->where(static function (Builder $q) use ($sanPham): void {
-                $q->where('products.brand_id', $sanPham->brand_id)
-                    ->orWhere('products.category_id', $sanPham->category_id);
-            })
-            ->orderByDesc('products.is_featured')
-            ->orderByDesc('products.sold_count')
-            ->limit($gioiHan)
-            ->get();
+        return $this->ganDefaultVariant(
+            $this->khoiTaoTruyVanTheSanPham()
+                ->where('products.id', '!=', $sanPham->id)
+                ->where(static function (Builder $q) use ($sanPham): void {
+                    $q->where('products.brand_id', $sanPham->brand_id)
+                        ->orWhere('products.category_id', $sanPham->category_id);
+                })
+                ->orderByDesc('products.is_featured')
+                ->orderByDesc('products.sold_count')
+                ->limit($gioiHan)
+                ->get()
+        );
     }
 
     /**
@@ -548,7 +587,6 @@ class SanPhamRepository
             ->with([
                 'brand:id,name,slug,logo_url',
                 'category:id,name,slug',
-                'defaultVariant:id,product_id,sku,variant_name,color,color_group,storage,storage_gb,ram,ram_gb,original_price,sale_price,stock_quantity,is_default,status',
                 'variants' => static fn ($q) => $q->where('status', 'active')
                     ->select(['id', 'product_id', 'sku', 'variant_name', 'color', 'color_group', 'storage', 'storage_gb', 'ram', 'ram_gb', 'original_price', 'sale_price', 'stock_quantity', 'is_default', 'status']),
                 'primaryImage:id,product_id,variant_id,image_url,alt_text,is_primary,sort_order',
@@ -556,6 +594,20 @@ class SanPhamRepository
                 'specifications' => static fn ($q) => $q->select(['id', 'product_id', 'attribute_id', 'spec_value', 'numeric_value'])
                     ->with('attribute:id,name,unit,sort_order'),
             ]);
+    }
+
+    /**
+     * Gán quan hệ defaultVariant từ variants đã nạp sẵn (tránh truy vấn lặp product_variants).
+     */
+    private function ganDefaultVariant(Collection $sanPhamList): Collection
+    {
+        foreach ($sanPhamList as $sp) {
+            if ($sp instanceof Product && $sp->relationLoaded('variants')) {
+                $sp->setRelation('defaultVariant', $sp->variants->first());
+            }
+        }
+
+        return $sanPhamList;
     }
 
     /**

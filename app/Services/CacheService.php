@@ -20,6 +20,10 @@ final class CacheService
 
     public const KEY_DASHBOARD = 'ktshop:admin_dashboard_overview';
 
+    public const KEY_XEM_NHIEU_PREFIX = 'ktshop:san_pham_xem_nhieu:';
+
+    public const KEY_DE_XUAT_PREFIX = 'ktshop:san_pham_de_xuat:';
+
     /**
      * Xóa cache danh mục và bộ lọc khi danh mục thay đổi.
      */
@@ -48,6 +52,10 @@ final class CacheService
         Cache::forget(self::KEY_BO_LOC);
         Cache::forget(self::KEY_TRANG_CHU);
         Cache::forget(self::KEY_DASHBOARD);
+        foreach ([4, 8, 12] as $limit) {
+            Cache::forget(self::KEY_XEM_NHIEU_PREFIX.$limit);
+            Cache::forget(self::KEY_DE_XUAT_PREFIX.$limit);
+        }
     }
 
     /**

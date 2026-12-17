@@ -18,12 +18,14 @@ class SoSanhController extends Controller
 
     public function index(Request $request): View
     {
-        $soSanh = $this->soSanhRepo->layHoacTaoPhienSoSanh(
+        $soSanh = $this->soSanhRepo->layPhienSoSanhHienTai(
             $request->user()?->id,
-            $request->session()->getId()
+            $request->hasSession() ? $request->session()->getId() : ''
         );
 
-        $maTran = $this->soSanhRepo->layMaTranSoSanh($soSanh);
+        $maTran = $soSanh !== null
+            ? $this->soSanhRepo->layMaTranSoSanh($soSanh)
+            : $this->soSanhRepo->maTranRong();
         $dangSoSanhIds = array_values(array_filter(array_map(
             static fn (array $sp): int => (int) ($sp['product_id'] ?? 0),
             $maTran['san_pham'] ?? []

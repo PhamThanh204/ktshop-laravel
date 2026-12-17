@@ -24,13 +24,15 @@ class SoSanhApiController extends Controller
      */
     public function danhSach(Request $request): JsonResponse
     {
-        $soSanh = $this->soSanhRepo->layHoacTaoPhienSoSanh(
+        $soSanh = $this->soSanhRepo->layPhienSoSanhHienTai(
             $request->user()?->id,
-            $request->session()->getId()
+            $request->hasSession() ? $request->session()->getId() : ''
         );
 
         return $this->phanHoiThanhCong(
-            duLieu: $this->soSanhRepo->layMaTranSoSanh($soSanh),
+            duLieu: $soSanh !== null
+                ? $this->soSanhRepo->layMaTranSoSanh($soSanh)
+                : $this->soSanhRepo->maTranRong(),
             thongBao: 'Tải danh sách so sánh thành công.'
         );
     }

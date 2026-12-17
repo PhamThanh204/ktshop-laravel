@@ -12,6 +12,7 @@ use App\Models\UserWishlist;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class YeuThichVaGoiYService
@@ -22,21 +23,33 @@ class YeuThichVaGoiYService
 
     private const SESSION_VIEW_DEDUPE_KEY = 'kt_view_dedupe_map';
 
+    private const REQ_ATTR_WISHLIST_PREFIX = 'ktshop.wishlist_ids.';
+
+    private const REQ_ATTR_VIEWED_PREFIX = 'ktshop.viewed_ids.';
+
     /**
-     * Lấy danh sách product_id yêu thích (DB user_wishlists nếu đã đăng nhập, Session nếu khách).
+     * Lấy danh sách product_id yêu thích (memoize trong cùng HTTP request; DB nếu đã đăng nhập, Session nếu khách).
      *
      * @return array<int, int>
      */
     public function layDanhSachIdYeuThich(?User $user, Request $request): array
     {
+        $attrKey = self::REQ_ATTR_WISHLIST_PREFIX.($user !== null ? (string) $user->id : 'guest');
+        if ($request->attributes->has($attrKey)) {
+            return (array) $request->attributes->get($attrKey);
+        }
+
         if ($user !== null) {
-            return UserWishlist::query()
+            $ids = UserWishlist::query()
                 ->where('user_id', $user->id)
                 ->orderByDesc('created_at')
                 ->pluck('product_id')
                 ->map(static fn ($id): int => (int) $id)
                 ->values()
                 ->all();
+            $request->attributes->set($attrKey, $ids);
+
+            return $ids;
         }
 
         if (! $request->hasSession()) {
@@ -44,11 +57,12 @@ class YeuThichVaGoiYService
         }
 
         $raw = $request->session()->get(self::SESSION_WISHLIST_KEY, []);
-        if (! is_array($raw)) {
-            return [];
-        }
+        $ids = is_array($raw)
+            ? array_values(array_unique(array_filter(array_map('intval', $raw), static fn (int $id): bool => $id > 0)))
+            : [];
+        $request->attributes->set($attrKey, $ids);
 
-        return array_values(array_unique(array_filter(array_map('intval', $raw), static fn (int $id): bool => $id > 0)));
+        return $ids;
     }
 
     /**
@@ -61,10 +75,11 @@ class YeuThichVaGoiYService
             return collect();
         }
 
-        $sanPhamMap = $this->truyVanTheSanPham()
-            ->whereIn('products.id', $ids)
-            ->get()
-            ->keyBy('id');
+        $sanPhamMap = $this->ganDefaultVariant(
+            $this->truyVanTheSanPham()
+                ->whereIn('products.id', $ids)
+                ->get()
+        )->keyBy('id');
 
         return collect($ids)
             ->map(static fn (int $id) => $sanPhamMap->get($id))
@@ -110,6 +125,7 @@ class YeuThichVaGoiYService
                 $thongBao = "Đã lưu {$sanPham->name} vào mục Yêu thích của bạn.";
             }
 
+            $request->attributes->remove(self::REQ_ATTR_WISHLIST_PREFIX.(string) $user->id);
             $ids = $this->layDanhSachIdYeuThich($user, $request);
         } else {
             $ids = $this->layDanhSachIdYeuThich(null, $request);
@@ -127,6 +143,7 @@ class YeuThichVaGoiYService
             if ($request->hasSession()) {
                 $request->session()->put(self::SESSION_WISHLIST_KEY, $ids);
             }
+            $request->attributes->set(self::REQ_ATTR_WISHLIST_PREFIX.'guest', $ids);
         }
 
         return [
@@ -227,6 +244,7 @@ class YeuThichVaGoiYService
             array_unshift($daXem, $productId);
             $request->session()->put(self::SESSION_VIEWED_KEY, array_slice($daXem, 0, 16));
         }
+        $request->attributes->remove(self::REQ_ATTR_VIEWED_PREFIX.($user !== null ? (string) $user->id : 'guest'));
 
         try {
             // Cập nhật hoặc tạo log xem gần nhất (tránh phình bảng khi user xem lặp lại cùng 1 máy)
@@ -273,17 +291,23 @@ class YeuThichVaGoiYService
     }
 
     /**
-     * Lấy danh sách sản phẩm xem nhiều nhất (kèm view_count).
+     * Lấy danh sách sản phẩm xem nhiều nhất (kèm view_count, có cache).
      */
     public function laySanPhamXemNhieuNhat(int $gioiHan = 8): Collection
     {
-        return $this->truyVanTheSanPham()
-            ->leftJoin('product_view_counters as pvc', 'pvc.product_id', '=', 'products.id')
-            ->addSelect(DB::raw('COALESCE(pvc.view_count, 0) as tong_luot_xem'))
-            ->orderByDesc(DB::raw('COALESCE(pvc.view_count, 0)'))
-            ->orderByDesc('products.sold_count')
-            ->limit($gioiHan)
-            ->get();
+        return Cache::remember(
+            CacheService::KEY_XEM_NHIEU_PREFIX.$gioiHan,
+            (int) config('ktshop.cache_ttl.xem_nhieu', 180),
+            fn (): Collection => $this->ganDefaultVariant(
+                $this->truyVanTheSanPham()
+                    ->leftJoin('product_view_counters as pvc', 'pvc.product_id', '=', 'products.id')
+                    ->addSelect(DB::raw('COALESCE(pvc.view_count, 0) as tong_luot_xem'))
+                    ->orderByDesc(DB::raw('COALESCE(pvc.view_count, 0)'))
+                    ->orderByDesc('products.sold_count')
+                    ->limit($gioiHan)
+                    ->get()
+            )
+        );
     }
 
     /**
@@ -296,10 +320,11 @@ class YeuThichVaGoiYService
             return collect();
         }
 
-        $map = $this->truyVanTheSanPham()
-            ->whereIn('products.id', $ids)
-            ->get()
-            ->keyBy('id');
+        $map = $this->ganDefaultVariant(
+            $this->truyVanTheSanPham()
+                ->whereIn('products.id', $ids)
+                ->get()
+        )->keyBy('id');
 
         return collect($ids)
             ->map(static fn (int $id) => $map->get($id))
@@ -326,6 +351,7 @@ class YeuThichVaGoiYService
             }
             $request->session()->forget(self::SESSION_VIEWED_KEY);
         }
+        $request->attributes->set(self::REQ_ATTR_VIEWED_PREFIX.($user !== null ? (string) $user->id : 'guest'), []);
     }
 
     /**
@@ -345,12 +371,28 @@ class YeuThichVaGoiYService
         $loaiTru = array_values(array_unique($loaiTru));
 
         if ($nguonIds === []) {
-            return $this->truyVanTheSanPham()
-                ->when($loaiTru !== [], static fn (Builder $q) => $q->whereNotIn('products.id', $loaiTru))
-                ->orderByDesc('products.sold_count')
-                ->orderByDesc('products.avg_rating')
-                ->limit($gioiHan)
-                ->get();
+            if ($loaiTru === []) {
+                return Cache::remember(
+                    CacheService::KEY_DE_XUAT_PREFIX.$gioiHan,
+                    (int) config('ktshop.cache_ttl.de_xuat', 300),
+                    fn (): Collection => $this->ganDefaultVariant(
+                        $this->truyVanTheSanPham()
+                            ->orderByDesc('products.sold_count')
+                            ->orderByDesc('products.avg_rating')
+                            ->limit($gioiHan)
+                            ->get()
+                    )
+                );
+            }
+
+            return $this->ganDefaultVariant(
+                $this->truyVanTheSanPham()
+                    ->whereNotIn('products.id', $loaiTru)
+                    ->orderByDesc('products.sold_count')
+                    ->orderByDesc('products.avg_rating')
+                    ->limit($gioiHan)
+                    ->get()
+            );
         }
 
         $nguonSanPham = Product::query()
@@ -407,7 +449,7 @@ class YeuThichVaGoiYService
             $ketQua = $ketQua->concat($boSung)->values();
         }
 
-        return $ketQua;
+        return $this->ganDefaultVariant($ketQua);
     }
 
     /**
@@ -446,7 +488,7 @@ class YeuThichVaGoiYService
             $ketQua = $ketQua->concat($boSung)->values();
         }
 
-        return $ketQua;
+        return $this->ganDefaultVariant($ketQua);
     }
 
     /**
@@ -454,42 +496,57 @@ class YeuThichVaGoiYService
      */
     private function layDanhSachIdDaXem(?User $user, Request $request, ?int $loaiTruId = null, int $gioiHan = 8): array
     {
-        $ids = [];
+        $attrKey = self::REQ_ATTR_VIEWED_PREFIX.($user !== null ? (string) $user->id : 'guest');
 
-        try {
-            if ($user !== null) {
-                $ids = ProductViewLog::query()
-                    ->where('user_id', $user->id)
-                    ->orderByDesc('viewed_at')
-                    ->limit($gioiHan + 4)
-                    ->pluck('product_id')
-                    ->map(static fn ($id): int => (int) $id)
-                    ->all();
-            } elseif ($request->hasSession()) {
-                $sessionKey = $request->session()->getId();
-                if ($sessionKey !== '') {
+        if ($request->attributes->has($attrKey)) {
+            $ids = (array) $request->attributes->get($attrKey);
+        } else {
+            $ids = [];
+            try {
+                if ($user !== null) {
                     $ids = ProductViewLog::query()
-                        ->where('session_key', $sessionKey)
-                        ->whereNull('user_id')
+                        ->where('user_id', $user->id)
                         ->orderByDesc('viewed_at')
-                        ->limit($gioiHan + 4)
+                        ->limit(16)
                         ->pluck('product_id')
                         ->map(static fn ($id): int => (int) $id)
                         ->all();
+                } elseif ($request->hasSession()) {
+                    $sessionIds = array_values(array_unique(array_filter(
+                        array_map('intval', (array) $request->session()->get(self::SESSION_VIEWED_KEY, [])),
+                        static fn (int $id): bool => $id > 0
+                    )));
+                    if ($sessionIds !== []) {
+                        $ids = $sessionIds;
+                    } elseif ($request->cookies->has((string) config('session.cookie'))) {
+                        $sessionKey = $request->session()->getId();
+                        if ($sessionKey !== '') {
+                            $ids = ProductViewLog::query()
+                                ->where('session_key', $sessionKey)
+                                ->whereNull('user_id')
+                                ->orderByDesc('viewed_at')
+                                ->limit(16)
+                                ->pluck('product_id')
+                                ->map(static fn ($id): int => (int) $id)
+                                ->all();
+                        }
+                    }
                 }
+            } catch (\Throwable) {
+                $ids = [];
             }
-        } catch (\Throwable) {
-            $ids = [];
+
+            if ($ids === [] && $request->hasSession()) {
+                $ids = array_map('intval', (array) $request->session()->get(self::SESSION_VIEWED_KEY, []));
+            }
+
+            $ids = array_values(array_unique(array_filter($ids, static fn (int $id): bool => $id > 0)));
+            $request->attributes->set($attrKey, $ids);
         }
 
-        if ($ids === [] && $request->hasSession()) {
-            $ids = array_map('intval', (array) $request->session()->get(self::SESSION_VIEWED_KEY, []));
+        if ($loaiTruId !== null) {
+            $ids = array_values(array_filter($ids, static fn (int $id): bool => $id !== $loaiTruId));
         }
-
-        $ids = array_values(array_unique(array_filter(
-            $ids,
-            static fn (int $id): bool => $id > 0 && ($loaiTruId === null || $id !== $loaiTruId)
-        )));
 
         return array_slice($ids, 0, $gioiHan);
     }
@@ -516,14 +573,23 @@ class YeuThichVaGoiYService
             ->with([
                 'brand:id,name,slug,logo_url',
                 'category:id,name,slug',
-                'defaultVariant:id,product_id,sku,variant_name,color,color_group,storage,storage_gb,ram,ram_gb,original_price,sale_price,stock_quantity,is_default,status',
                 'variants' => static fn ($q) => $q->where('status', 'active')
                     ->select(['id', 'product_id', 'sku', 'variant_name', 'color', 'color_group', 'storage', 'storage_gb', 'ram', 'ram_gb', 'original_price', 'sale_price', 'stock_quantity', 'is_default', 'status']),
                 'primaryImage:id,product_id,variant_id,image_url,alt_text,is_primary,sort_order',
-                'viewCounter:product_id,view_count',
                 'features:id,name,slug,feature_group',
                 'specifications' => static fn ($q) => $q->select(['id', 'product_id', 'attribute_id', 'spec_value', 'numeric_value'])
                     ->with('attribute:id,name,unit,sort_order'),
             ]);
+    }
+
+    private function ganDefaultVariant(Collection $sanPhamList): Collection
+    {
+        foreach ($sanPhamList as $sp) {
+            if ($sp instanceof Product && $sp->relationLoaded('variants')) {
+                $sp->setRelation('defaultVariant', $sp->variants->first());
+            }
+        }
+
+        return $sanPhamList;
     }
 }

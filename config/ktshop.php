@@ -36,10 +36,12 @@ return [
 
     // Cache TTL (giây)
     'cache_ttl' => [
-        'danh_muc' => 1800,
-        'thuong_hieu' => 1800,
-        'bo_loc' => 1200,
-        'banner' => 900,
-        'trang_chu' => 600,
+        'danh_muc' => 900,
+        'thuong_hieu' => 900,
+        'bo_loc' => 600,
+        'banner' => 600,
+        'trang_chu' => 300,
+        'xem_nhieu' => 180,
+        'de_xuat' => 300,
     ],
 ];

@@ -27,7 +27,7 @@ RUN apt-get update \
         opcache \
         pdo_mysql \
         zip \
-    && a2enmod rewrite headers expires \
+    && a2enmod rewrite headers expires deflate \
     && rm -rf /var/lib/apt/lists/*
 
 # Cấu hình PHP & OPcache cho production
